@@ -1,0 +1,51 @@
+package com.comp5348.group06.onlinestore.dto;
+
+import com.comp5348.group06.onlinestore.model.*;
+import com.comp5348.group06.onlinestore.status.OrderEnum;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
+
+@Setter
+@Getter
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class OrderDTO {
+    private long orderId;
+    private long customerId;
+    private long itemId;
+    private int itemAmount;
+    private long paymentId;
+    private String shippingAddress;
+    private OrderEnum.OrderStatus orderStatus;
+    private BigDecimal totalPrice;
+    private String cancellationReason;
+    private Collection<Long> deliveryIds = new ArrayList<>();
+    private Collection<Long> emailIds = new ArrayList<>();
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    public OrderDTO(Order orderEntity) {
+        this.orderId = orderEntity.getOrderId();
+        this.customerId = orderEntity.getCustomer().getCustomerId();
+        this.itemId = orderEntity.getItem().getItemId();
+        this.itemAmount = orderEntity.getItemAmount();
+        this.paymentId = orderEntity.getPayment().getPaymentId();
+        this.shippingAddress = orderEntity.getShippingAddress();
+        this.orderStatus = orderEntity.getOrderStatus();
+        this.totalPrice = orderEntity.getTotalPrice();
+        this.cancellationReason = orderEntity.getCancellationReason();
+        orderEntity.getDeliveries().forEach(delivery ->
+                this.deliveryIds.add(delivery.getDeliveryId()));
+        orderEntity.getEmails().forEach(email ->
+                this.emailIds.add(email.getEmailId()));
+        this.createdAt = orderEntity.getCreatedAt();
+        this.updatedAt = orderEntity.getUpdatedAt();
+    }
+
+}
