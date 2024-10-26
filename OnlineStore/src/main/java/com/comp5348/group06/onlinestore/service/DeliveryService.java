@@ -1,7 +1,9 @@
 package com.comp5348.group06.onlinestore.service;
 
 import com.comp5348.group06.onlinestore.dto.DeliveryDTO;
+import com.comp5348.group06.onlinestore.dto.OrderDTO;
 import com.comp5348.group06.onlinestore.errors.CustomerNotFoundException;
+import com.comp5348.group06.onlinestore.errors.OrderNotFoundException;
 import com.comp5348.group06.onlinestore.model.*;
 import com.comp5348.group06.onlinestore.repository.DeliveryRepository;
 import com.comp5348.group06.onlinestore.repository.ItemRepository;
@@ -10,6 +12,9 @@ import com.comp5348.group06.onlinestore.repository.WarehouseRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class DeliveryService {
@@ -37,8 +42,25 @@ public class DeliveryService {
     }
 
     @Transactional
-    public DeliveryDTO getDeliveryById(Long id) {
-        Delivery delivery = deliveryRepository.findById(id)
+    public List<DeliveryDTO> findAllByOrder(Long deliveryId, Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
+        List<Delivery> deliveries = deliveryRepository.findAllByOrder(order);
+        if (deliveries.isEmpty()) {
+            throw new RuntimeException("Could not find deliveries by this order " + orderId);
+        }
+        ArrayList<DeliveryDTO> deliveryDTOS = new ArrayList<>();
+        for (Delivery delivery : deliveries) {
+            deliveryDTOS.add(new DeliveryDTO(delivery));
+        }
+        return deliveryDTOS;
+    }
+
+    @Transactional
+    public DeliveryDTO getOneByOrder(Long id, Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
+        Delivery delivery = deliveryRepository.findByDeliveryIdAndOrder(id,order)
                 .orElseThrow(() -> new CustomerNotFoundException(id));
         return new DeliveryDTO(delivery);
     }
@@ -57,40 +79,4 @@ public class DeliveryService {
     public void updateDelivery() {
     }
 
-    /*
-    @Transactional
-    public DeliveryDTO sendDeliveryRequest(Long orderId){
-        Order order = orderRepository.getReferenceById(orderId);
-        Item item = itemRepository.getReferenceById(order.getItem().getItemId());
-        WarehouseDTO warehouse = warehouseService.allocateWarehouse(orderId);
-
-        Delivery delivery = new Delivery("Delivery processing.");
-        deliveryRepository.save(delivery);
-
-        boolean deliverySuccess = sendRequestToDeliveryCo(order, item, warehouse);
-
-        if (deliverySuccess) {
-            delivery.setDeliveryStatus("Delivery confirmed, items ready for pickup.");
-        } else {
-            delivery.setDeliveryStatus("Delivery failed, retry required.");
-            throw new RuntimeException("Failed to notify DeliveryCo for order: " + orderId);
-        }
-        deliveryRepository.save(delivery);
-
-        return new DeliveryDTO(delivery);
-    }
-
-    private boolean sendRequestToDeliveryCo(Order order, Item item, WarehouseDTO warehouseDTO){
-        try {
-            System.out.println("Sending delivery request to DeliveryCo: Order ID: " + order.getOrderId()
-                    + ", Item: " + item.getItemName() + ", Amount: " + order.getItemAmount()
-                    + ", Warehouses: " + warehouseDTO.getId());
-            return true;
-        } catch (Exception e) {
-            System.err.println("Error notifying DeliveryCo: " + e.getMessage());
-            return false;
-        }
-    }
-
-    */
 }

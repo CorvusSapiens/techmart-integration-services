@@ -70,6 +70,7 @@ public class Payment {
         this.amount = amount;
         this.order = order;
         this.customer = order.getCustomer();
+        this.paymentStatus = PaymentEnum.PaymentStatus.REQUESTED;
     }
 
     //methods

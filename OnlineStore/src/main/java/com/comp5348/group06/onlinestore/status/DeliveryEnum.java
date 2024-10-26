@@ -4,10 +4,9 @@ public class DeliveryEnum {
     public enum DeliveryStatus {
         REQUESTED,
         PENDING,
-        SHIPPING,
-        DELIVERED,
         PICKED_UP,
-        RETURNED,
+        SHIPPING,
+        COMPLETED,
         LOST;
     }
 

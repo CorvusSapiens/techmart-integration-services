@@ -83,12 +83,25 @@ public class Order {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        this.orderStatus = OrderEnum.OrderStatus.WAITINGPAYMENT;
+        this.orderStatus = OrderEnum.OrderStatus.WAITING_CHECKING;
     }
 
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public void cancelOrder(String reason) {
+        this.cancellationReason = reason;
+        this.orderStatus = OrderEnum.OrderStatus.CANCELLED;
+    }
+
+    public void setDelivery(Delivery delivery){
+        deliveries.add(delivery);
+    }
+
+    public void setEmail(Email email){
+        emails.add(email);
     }
 
 }

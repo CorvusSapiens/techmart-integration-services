@@ -19,7 +19,7 @@ import java.util.Collection;
 public class Item {
     @Id
     @GeneratedValue
-    private long itemId;
+    private Long itemId;
 
     @Version
     private int version;

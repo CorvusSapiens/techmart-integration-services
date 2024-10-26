@@ -2,6 +2,7 @@ package com.comp5348.group06.onlinestore.dto;
 
 import com.comp5348.group06.onlinestore.model.Customer;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import jakarta.validation.constraints.Email;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,7 +16,7 @@ import java.util.Collection;
 public class CustomerDTO {
     private long customerId;
     private String username;
-    private String password;
+    @Email
     private String emailAddress;
     private long phoneNumber;
     private String firstName;
@@ -27,7 +28,6 @@ public class CustomerDTO {
     public CustomerDTO(Customer customerEntity){
         this.customerId = customerEntity.getCustomerId();
         this.username= customerEntity.getUsername();
-        this.password = customerEntity.getPassword();
         this.emailAddress = customerEntity.getEmailAddress();
         this.phoneNumber = customerEntity.getPhoneNumber();
         this.firstName = customerEntity.getFirstName();

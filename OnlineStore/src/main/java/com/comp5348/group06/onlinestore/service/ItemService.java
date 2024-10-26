@@ -17,12 +17,12 @@ import java.util.Set;
 @Service
 public class ItemService {
     private final ItemRepository itemRepository;
-    private final WarehouseItemRepository warehouseItemRepository;
+    private final WarehouseItemService warehouseItemService;
 
     @Autowired
-    public ItemService(ItemRepository itemRepository, WarehouseItemRepository warehouseItemRepository){
+    public ItemService(ItemRepository itemRepository, WarehouseItemRepository warehouseItemRepository, WarehouseItemService warehouseItemService){
         this.itemRepository = itemRepository;
-        this.warehouseItemRepository = warehouseItemRepository;
+        this.warehouseItemService = warehouseItemService;
     }
 
     @Transactional
@@ -37,6 +37,7 @@ public class ItemService {
         List<Item> items = itemRepository.findAll();
         ArrayList<ItemDTO> itemDTOS = new ArrayList<>();
         for (Item item : items) {
+            warehouseItemService.updateTotalStock(item.getItemId());
             itemDTOS.add(new ItemDTO(item));
         }
         return itemDTOS;
@@ -46,6 +47,7 @@ public class ItemService {
     public ItemDTO findItemById(Long id) {
         Item item = itemRepository.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException(id));
+        warehouseItemService.updateTotalStock(id);
         return new ItemDTO(item);
     }
 
@@ -66,6 +68,7 @@ public class ItemService {
         ArrayList<ItemDTO> itemDTOS = new ArrayList<>();
         for (Item item : items) {
             if (itemIds.add(item.getItemId())) {
+                warehouseItemService.updateTotalStock(item.getItemId());
                 itemDTOS.add(new ItemDTO(item));
             }
         }
@@ -85,23 +88,9 @@ public class ItemService {
     }
 
     @Transactional
-    // very not sure about this function
-    public int getStockForItem(Long itemId) {
-        return itemRepository.getTotalStockByItemId(itemId);
-    }
-
-    @Transactional
-    public ItemDTO updateItemAmount(ItemDTO itemDTO) {
-        Item item = itemRepository.findById(itemDTO.getItemId())
-                .orElseThrow(() -> new ItemNotFoundException(itemDTO.getItemId()));
-        int totalAmount = getStockForItem(itemDTO.getItemId());
-        item.setTotalStock(totalAmount);
-        itemRepository.save(item);
-        return new ItemDTO(item);
-    }
-
-    @Transactional
     public void deleteItem(Long id) {
+        Item item = itemRepository.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException(id));
         itemRepository.deleteById(id);
     }
 

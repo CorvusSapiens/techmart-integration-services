@@ -90,4 +90,10 @@ public class PaymentService {
         //TODO: send refund request
         return new PaymentDTO(paymentRepository.save(payment));
     }
+    @Transactional
+    public PaymentDTO updatePaymentStatus(long paymentId, PaymentEnum.PaymentStatus paymentStatus){
+        Payment payment = paymentRepository.getReferenceById(paymentId);
+        payment.setPaymentStatus(paymentStatus);
+        return new PaymentDTO(paymentRepository.save(payment));
+    }
 }

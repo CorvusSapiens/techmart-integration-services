@@ -6,10 +6,11 @@ public class PaymentEnum {
         CREDIT_CARD;
     }
     public enum PaymentStatus {
+        REQUESTED,
         PENDING,
         COMPLETED,
         FAILED,
-        REFUNDED;
+        REFUNDED,
     }
 
     public enum RefundStatus {
@@ -17,7 +18,7 @@ public class PaymentEnum {
         PENDING,
         APPROVED,
         REJECTED,
-        COMPLETED,
+        COMPLETE,
         FAILED;
     }
 

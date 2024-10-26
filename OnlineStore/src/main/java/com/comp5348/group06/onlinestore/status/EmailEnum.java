@@ -2,6 +2,7 @@ package com.comp5348.group06.onlinestore.status;
 
 public class EmailEnum {
     public enum EmailStatus {
+        REQUESTED,
         PENDING,
         SENT,
         FAILED

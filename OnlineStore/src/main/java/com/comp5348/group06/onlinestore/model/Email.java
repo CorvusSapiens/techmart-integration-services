@@ -63,6 +63,7 @@ public class Email {
         this.subject = subject;
         this.body = body;
         this.emailType = emailType;
+        this.emailStatus = EmailEnum.EmailStatus.REQUESTED;
     }
 
     //methods

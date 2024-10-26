@@ -11,4 +11,5 @@ import java.util.Optional;
 
 public interface DeliveryRepository extends JpaRepository<Delivery, Long> {
     List<Delivery> findAllByOrder(Order order);
+    Optional<Delivery> findByDeliveryIdAndOrder(long id, Order order);
 }

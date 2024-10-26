@@ -3,7 +3,6 @@ package com.comp5348.group06.onlinestore.dto;
 import com.comp5348.group06.onlinestore.model.*;
 import com.comp5348.group06.onlinestore.status.OrderEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,11 +15,11 @@ import java.util.Collection;
 @Getter
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class OrderDTO {
-    private long orderId;
-    private long customerId;
+    private Long orderId;
+    private Long customerId;
     private long itemId;
     private int itemAmount;
-    private long paymentId;
+    private Long paymentId;
     private String shippingAddress;
     private OrderEnum.OrderStatus orderStatus;
     private BigDecimal totalPrice;

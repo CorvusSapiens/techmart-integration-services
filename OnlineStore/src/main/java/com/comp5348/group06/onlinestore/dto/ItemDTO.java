@@ -16,7 +16,7 @@ import java.util.Collection;
 @Getter
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ItemDTO {
-    private long itemId;
+    private Long itemId;
     private String name;
     private String category;
     private String description;

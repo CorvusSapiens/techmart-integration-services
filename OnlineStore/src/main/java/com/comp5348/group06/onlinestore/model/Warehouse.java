@@ -3,6 +3,8 @@ package com.comp5348.group06.onlinestore.model;
 /*
 Store warehouse information
  */
+import com.comp5348.group06.onlinestore.status.PaymentEnum;
+import com.comp5348.group06.onlinestore.status.WarehouseEnum;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -27,6 +29,10 @@ public class Warehouse {
     @Column(nullable = false)
     private String warehouseName;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private WarehouseEnum.WarehouseStatus warehouseStatus;
+
     @Column(nullable = false)
     private String location; // city name
 
@@ -38,12 +44,6 @@ public class Warehouse {
 
     @Column(nullable = false)
     private String emailAddress;
-
-    @Column(nullable = false)
-    private Integer totalCapacity;
-
-    @Column(nullable = false)
-    private Integer availableCapacity; // TODO: calculated automatically by adding all warehouse items
 
     @OneToMany(mappedBy = "warehouse", cascade = CascadeType.ALL)
     @Column
@@ -63,12 +63,11 @@ public class Warehouse {
     public Warehouse(String warehouseName, String location, String address,
                      String contactNumber, String emailAddress, Integer totalCapacity) {
         this.warehouseName = warehouseName;
+        this.warehouseStatus = WarehouseEnum.WarehouseStatus.AVAILABLE;
         this.location = location;
         this.address = address;
         this.contactNumber = contactNumber;
         this.emailAddress = emailAddress;
-        this.totalCapacity = totalCapacity;
-        this.availableCapacity = totalCapacity;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }

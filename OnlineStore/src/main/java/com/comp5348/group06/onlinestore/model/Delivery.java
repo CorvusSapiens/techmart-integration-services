@@ -54,7 +54,7 @@ public class Delivery {
 
     //constructors
     public Delivery(Order order, int deliveryAmount, Warehouse warehouse){
-        this.deliveryStatus = DeliveryEnum.DeliveryStatus.PENDING;
+        this.deliveryStatus = DeliveryEnum.DeliveryStatus.REQUESTED;
         this.order = order;
         this.deliveryAmount = deliveryAmount;
         this.warehouse = warehouse;
