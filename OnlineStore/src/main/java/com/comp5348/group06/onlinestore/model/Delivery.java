@@ -49,12 +49,8 @@ public class Delivery {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    @Column
-    private LocalDateTime endAt;
-
     //constructors
     public Delivery(Order order, int deliveryAmount, Warehouse warehouse){
-        this.deliveryStatus = DeliveryEnum.DeliveryStatus.REQUESTED;
         this.order = order;
         this.deliveryAmount = deliveryAmount;
         this.warehouse = warehouse;
@@ -66,7 +62,7 @@ public class Delivery {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        this.deliveryStatus = DeliveryEnum.DeliveryStatus.PENDING;
+        this.deliveryStatus = DeliveryEnum.DeliveryStatus.HOLD;
     }
 
     @PreUpdate

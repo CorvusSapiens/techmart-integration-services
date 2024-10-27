@@ -17,7 +17,6 @@ public class EmailDTO {
     private String recipientEmail;
     private String subject;
     private String body;
-    private EmailEnum.EmailType emailType;
     private EmailEnum.EmailStatus emailStatus;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -30,7 +29,6 @@ public class EmailDTO {
         this.recipientEmail = emailEntity.getRecipientEmail();
         this.subject = emailEntity.getSubject();
         this.body = emailEntity.getBody();
-        this.emailType = emailEntity.getEmailType();
         this.emailStatus = emailEntity.getEmailStatus();
         this.createdAt = emailEntity.getCreatedAt();
         this.updatedAt = emailEntity.getUpdatedAt();

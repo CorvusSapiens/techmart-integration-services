@@ -8,16 +8,8 @@ public class EmailEnum {
         FAILED
     }
     public enum EmailType {
-        ORDER_FAILED;
-        private enum DELIVERY {
-            PICKED_UP,
-            SHIPPING,
-            COMPLETE,
-        }
-        private enum REFUND {
-            PENDING,
-            COMPLETE,
-            FAILED,
-        }
+        ORDER_FAILED,
+        DELIVERY_STATUS,
+        REFUND_STATUS,
     }
 }

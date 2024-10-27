@@ -18,13 +18,13 @@ public class PaymentDTO {
     private long paymentId;
     private long externalPaymentId;
     private long orderId;
-    private long customerId;
     private PaymentEnum.PaymentMethods paymentMethod;
+    private int cardNumber;
+    private int cardStore;
     private PaymentEnum.PaymentStatus paymentStatus;
     private BigDecimal amount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private LocalDateTime completedAt;
     private String failureReason;
     private PaymentEnum.RefundStatus refundStatus;
 
@@ -32,13 +32,13 @@ public class PaymentDTO {
         this.paymentId = paymentEntity.getPaymentId();
         this.externalPaymentId = paymentEntity.getExternalPaymentId();
         this.orderId = paymentEntity.getOrder().getOrderId();
-        this.customerId = paymentEntity.getCustomer().getCustomerId();
         this.paymentMethod = paymentEntity.getPaymentMethod();
+        this.cardNumber = paymentEntity.getCardNumber();
+        this.cardStore = paymentEntity.getCardStore();
         this.paymentStatus = paymentEntity.getPaymentStatus();
         this.amount = paymentEntity.getAmount();
         this.createdAt = paymentEntity.getCreatedAt();
         this.updatedAt = paymentEntity.getUpdatedAt();
-        this.completedAt = paymentEntity.getCompletedAt();
         this.failureReason = paymentEntity.getFailureReason();
         this.refundStatus = paymentEntity.getRefundStatus();
     }

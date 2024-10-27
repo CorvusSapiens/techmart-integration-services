@@ -6,7 +6,6 @@ import com.comp5348.group06.onlinestore.errors.InvalidPasswordException;
 import com.comp5348.group06.onlinestore.model.Customer;
 import com.comp5348.group06.onlinestore.repository.CustomerRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +15,6 @@ public class CustomerService {
     private final CustomerRepository customerRepository;
     private final static BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    @Autowired
     public CustomerService(CustomerRepository customerRepository){
         this.customerRepository = customerRepository;
     }
@@ -38,23 +36,24 @@ public class CustomerService {
     }
 
     @Transactional
-    public CustomerDTO updateCustomerDetails(CustomerDTO customerDTO) {
-        Customer customer = customerRepository.findById(customerDTO.getCustomerId())
-                .orElseThrow(() -> new CustomerNotFoundException(customerDTO.getCustomerId()));
-        customer.setEmailAddress(customerDTO.getEmailAddress());
-        customer.setPhoneNumber(customerDTO.getPhoneNumber());
-        customer.setFirstName(customerDTO.getFirstName());
-        customer.setLastName(customerDTO.getLastName());
+    public CustomerDTO updateCustomerDetails(long customerId, String emailAddress, long phoneNumber, String firstName, String lastName) {
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerNotFoundException(customerId));
+        customer.setEmailAddress(emailAddress);
+        customer.setPhoneNumber(phoneNumber);
+        customer.setFirstName(firstName);
+        customer.setLastName(lastName);
         customer = customerRepository.save(customer);
         return new CustomerDTO(customer);
     }
 
     @Transactional
-    public void updatePassword(Long customerId, String newPassword) {
+    public CustomerDTO updatePassword(Long customerId, String newPassword) {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new CustomerNotFoundException(customerId));
         customer.setPassword(passwordEncoder.encode(newPassword));
         customerRepository.save(customer);
+        return new CustomerDTO(customer);
     }
 
     @Transactional

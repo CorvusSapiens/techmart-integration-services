@@ -36,15 +36,12 @@ public class Email {
     @Column(nullable = false)
     private String recipientEmail;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private String subject;
 
     @Column(nullable = false)
     private String body;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private EmailEnum.EmailType emailType;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -56,14 +53,11 @@ public class Email {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    public Email(Order order,
-                 String subject, String body, EmailEnum.EmailType emailType){
+    public Email(Order order, String subject, String body){
         this.order = order;
         this.recipientEmail = order.getCustomer().getEmailAddress();
         this.subject = subject;
         this.body = body;
-        this.emailType = emailType;
-        this.emailStatus = EmailEnum.EmailStatus.REQUESTED;
     }
 
     //methods
@@ -71,7 +65,7 @@ public class Email {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        this.emailStatus = EmailEnum.EmailStatus.PENDING;
+        this.emailStatus = EmailEnum.EmailStatus.REQUESTED;
     }
 
     @PreUpdate

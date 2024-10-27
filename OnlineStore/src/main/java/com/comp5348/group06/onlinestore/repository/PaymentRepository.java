@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
+    Optional<Payment> findByExternalPaymentId(long id);
     List<Payment> findAllByCustomer(Customer customer);
     Optional<Payment> findByPaymentIdAndCustomer(long id, Customer customer);
 }

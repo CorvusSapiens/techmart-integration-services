@@ -33,7 +33,6 @@ public class CustomerDTO {
         this.firstName = customerEntity.getFirstName();
         this.lastName = customerEntity.getLastName();
         customerEntity.getOrders().forEach(order ->
-                //this.orders.add(new OrderDTO(order));
                 this.orderIds.add(order.getOrderId())
         );
         this.createdAt = customerEntity.getCreatedAt();

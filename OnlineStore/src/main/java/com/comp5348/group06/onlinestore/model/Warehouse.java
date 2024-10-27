@@ -63,7 +63,6 @@ public class Warehouse {
     public Warehouse(String warehouseName, String location, String address,
                      String contactNumber, String emailAddress, Integer totalCapacity) {
         this.warehouseName = warehouseName;
-        this.warehouseStatus = WarehouseEnum.WarehouseStatus.AVAILABLE;
         this.location = location;
         this.address = address;
         this.contactNumber = contactNumber;
@@ -77,6 +76,7 @@ public class Warehouse {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        this.warehouseStatus = WarehouseEnum.WarehouseStatus.AVAILABLE;
     }
 
     @PreUpdate

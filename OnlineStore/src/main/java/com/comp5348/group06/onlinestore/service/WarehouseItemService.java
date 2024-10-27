@@ -1,21 +1,26 @@
 package com.comp5348.group06.onlinestore.service;
 
+import com.comp5348.group06.onlinestore.Config.RabbitOrderStatusConfig;
+import com.comp5348.group06.onlinestore.controller.OrderController;
+import com.comp5348.group06.onlinestore.controller.PaymentController;
 import com.comp5348.group06.onlinestore.dto.*;
 import com.comp5348.group06.onlinestore.errors.InsufficientStockException;
 import com.comp5348.group06.onlinestore.errors.ItemNotFoundException;
-import com.comp5348.group06.onlinestore.errors.OrderNotFoundException;
 import com.comp5348.group06.onlinestore.errors.WarehouseItemNotFoundException;
 import com.comp5348.group06.onlinestore.model.*;
 import com.comp5348.group06.onlinestore.repository.*;
 import com.comp5348.group06.onlinestore.status.PaymentEnum;
 import com.comp5348.group06.onlinestore.status.WarehouseEnum;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -26,13 +31,17 @@ public class WarehouseItemService {
     private final OrderRepository orderRepository;
     private final WarehouseService warehouseService;
 
-    @Autowired
-    public WarehouseItemService(WarehouseRepository warehouseRepository, WarehouseItemRepository warehouseItemRepository, ItemRepository itemRepository, OrderRepository orderRepository, DeliveryRepository deliveryRepository, WarehouseService warehouseService) {
+    private final ObjectMapper objectMapper;
+    private RabbitTemplate rabbitTemplate;
+
+    public WarehouseItemService(WarehouseRepository warehouseRepository, WarehouseItemRepository warehouseItemRepository, ItemRepository itemRepository, OrderRepository orderRepository, DeliveryRepository deliveryRepository, WarehouseService warehouseService, ObjectMapper objectMapper, RabbitTemplate rabbitTemplate) {
         this.warehouseItemRepository = warehouseItemRepository;
         this.warehouseRepository = warehouseRepository;
         this.itemRepository = itemRepository;
         this.orderRepository = orderRepository;
         this.warehouseService = warehouseService;
+        this.objectMapper = objectMapper;
+        this.rabbitTemplate = rabbitTemplate;
     }
 
     @Transactional
@@ -129,13 +138,17 @@ public class WarehouseItemService {
     }
 
     @Transactional
-    public void updateStockAfterOrder(Long itemId, Long warehouseId, int soldStock){
-        updateSingleStockAfterOrder(itemId, warehouseId, soldStock);
-        updateTotalStockAfterOrder(itemId, soldStock);
+    public void updateStockAfterOrder(long orderId){
+        Order order = orderRepository.getReferenceById(orderId);
+        Collection<Delivery> deliveries = order.getDeliveries();
+        for (Delivery delivery : deliveries){
+            updateSingleStockAfterOrder(order.getItem().getItemId(), delivery.getWarehouse().getWarehouseId(), delivery.getDeliveryAmount());
+        }
+        updateTotalStockAfterOrder(order.getOrderId(), order.getItemAmount());
     }
 
-    //TODO: allocate warehouse
-    public List<DeliveryDTO> allocateWarehouse(Long orderId) {
+
+    public List<Delivery> allocateWarehouse(Long orderId) {
         Order order = orderRepository.getReferenceById(orderId);
         Item item = order.getItem();
         int amount = order.getItemAmount();
@@ -149,11 +162,7 @@ public class WarehouseItemService {
             if (stock >= amount) {
                 warehouseService.updateWarehouseStatus(warehouse.getWarehouseId(), WarehouseEnum.WarehouseStatus.STOCK_CHECKED);
                 deliveries.add(new Delivery(order, amount, warehouse));
-                List<DeliveryDTO> deliveryDTOS = new ArrayList<>();
-                for (Delivery delivery : deliveries) {
-                    deliveryDTOS.add(new DeliveryDTO(delivery));
-                }
-                return deliveryDTOS;
+                return deliveries;
             }
         }
         int temp = 0;
@@ -174,14 +183,27 @@ public class WarehouseItemService {
                 temp = amount;
             }
             if(temp == amount) {
-                List<DeliveryDTO> deliveryDTOS = new ArrayList<>();
-                for (Delivery delivery : deliveries) {
-                    deliveryDTOS.add(new DeliveryDTO(delivery));
-                }
-                return deliveryDTOS;
+                return deliveries;
             }
         }
         throw new InsufficientStockException(item.getItemId());
     }
+
+    @Transactional
+    @RabbitListener(queues = RabbitOrderStatusConfig.ORDER_QUEUE)
+    public void receiveOrderStatusMessage(String message) {
+        try {
+            OrderController.OrderStatusMessage statusMessage = objectMapper.readValue(message, OrderController.OrderStatusMessage.class);
+            Order order = orderRepository.getReferenceById(statusMessage.orderId);
+            Payment payment = order.getPayment();
+            String status = String.valueOf(statusMessage.orderStatus);
+            if("WAITING_DELIVERY".equalsIgnoreCase(status)){
+                updateStockAfterOrder(order.getOrderId());
+            }
+        }catch (Exception e){
+            throw new RuntimeException("Failed to convert JSON to OrderStatusMessage", e);
+        }
+    }
+
 }
 

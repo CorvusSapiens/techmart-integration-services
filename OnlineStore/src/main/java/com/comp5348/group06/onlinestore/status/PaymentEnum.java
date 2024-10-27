@@ -8,16 +8,14 @@ public class PaymentEnum {
     public enum PaymentStatus {
         REQUESTED,
         PENDING,
-        COMPLETED,
+        COMPLETE,
         FAILED,
-        REFUNDED,
+        REFUND,
     }
 
     public enum RefundStatus {
         REQUESTED,
         PENDING,
-        APPROVED,
-        REJECTED,
         COMPLETE,
         FAILED;
     }

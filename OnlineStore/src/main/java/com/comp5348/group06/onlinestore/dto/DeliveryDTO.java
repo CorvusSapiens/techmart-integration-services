@@ -21,7 +21,6 @@ public class DeliveryDTO {
     private String deliveryAddress;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private LocalDateTime endAt;
 
     public DeliveryDTO(Delivery deliveryEntity) {
         this.deliveryId = deliveryEntity.getDeliveryId();
@@ -33,7 +32,6 @@ public class DeliveryDTO {
         this.deliveryAddress = deliveryEntity.getDeliveryAddress();
         this.createdAt = deliveryEntity.getCreatedAt();
         this.updatedAt = deliveryEntity.getUpdatedAt();
-        this.endAt = deliveryEntity.getEndAt();
     }
 
 }

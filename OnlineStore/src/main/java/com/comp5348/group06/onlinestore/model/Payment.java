@@ -32,13 +32,15 @@ public class Payment {
     @JoinColumn(name = "order_id", referencedColumnName = "orderId", nullable = false)
     private Order order;
 
-    @OneToOne
-    @Column(nullable = false)
-    private Customer customer;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PaymentEnum.PaymentMethods paymentMethod;
+
+    @Column(nullable = false)
+    private int cardNumber;
+
+    @Column(nullable = false)
+    private int cardStore;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -54,9 +56,6 @@ public class Payment {
     private LocalDateTime updatedAt;
 
     @Column
-    private LocalDateTime completedAt;
-
-    @Column
     private String failureReason;
 
     @Enumerated(EnumType.STRING)
@@ -64,13 +63,12 @@ public class Payment {
     private PaymentEnum.RefundStatus refundStatus;
 
     //constructor
-    public Payment(PaymentEnum.PaymentMethods paymentMethod,
-                   BigDecimal amount, Order order) {
-        this.paymentMethod = paymentMethod;
-        this.amount = amount;
+    public Payment(Order order, BigDecimal amount) {
         this.order = order;
-        this.customer = order.getCustomer();
-        this.paymentStatus = PaymentEnum.PaymentStatus.REQUESTED;
+        this.amount = amount;
+        this.paymentMethod = order.getPaymentMethod();
+        this.cardNumber = order.getCardNumber();
+        this.cardStore = 87654321;
     }
 
     //methods
@@ -78,7 +76,7 @@ public class Payment {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        this.paymentStatus = PaymentEnum.PaymentStatus.PENDING;
+        this.paymentStatus = PaymentEnum.PaymentStatus.REQUESTED;
     }
 
     @PreUpdate

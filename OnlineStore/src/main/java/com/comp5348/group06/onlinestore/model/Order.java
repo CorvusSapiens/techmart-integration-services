@@ -4,6 +4,7 @@ package com.comp5348.group06.onlinestore.model;
 Store order information
  */
 import com.comp5348.group06.onlinestore.status.OrderEnum;
+import com.comp5348.group06.onlinestore.status.PaymentEnum;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -37,9 +38,12 @@ public class Order {
     @Column(nullable = false)
     private int itemAmount;
 
-    @Column
-    @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
-    private Payment payment;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaymentEnum.PaymentMethods paymentMethod;
+
+    @Column(nullable = false)
+    private int cardNumber;
 
     @Column(nullable = false)
     private String shippingAddress;
@@ -50,6 +54,10 @@ public class Order {
 
     @Column(nullable = false)
     private BigDecimal totalPrice;
+
+    @Column
+    @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
+    private Payment payment;
 
     @Column
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
@@ -70,12 +78,15 @@ public class Order {
 
 
     //constructor
-    public Order(Customer customer, Item item, int itemAmount, BigDecimal totalPrice, String shippingAddress) {
+    public Order(Customer customer, Item item, int itemAmount,
+                 int cardNumber, String shippingAddress) {
         this.customer = customer;
         this.item = item;
         this.itemAmount = itemAmount;
+        this.paymentMethod = PaymentEnum.PaymentMethods.CREDIT_CARD;
+        this.cardNumber = cardNumber;
         this.shippingAddress = shippingAddress;
-        this.totalPrice = totalPrice;
+        this.totalPrice = BigDecimal.valueOf(item.getPrice()*itemAmount);
     }
 
     //methods
@@ -91,10 +102,6 @@ public class Order {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public void cancelOrder(String reason) {
-        this.cancellationReason = reason;
-        this.orderStatus = OrderEnum.OrderStatus.CANCELLED;
-    }
 
     public void setDelivery(Delivery delivery){
         deliveries.add(delivery);

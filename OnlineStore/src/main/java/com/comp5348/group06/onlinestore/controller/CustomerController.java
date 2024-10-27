@@ -1,14 +1,11 @@
 package com.comp5348.group06.onlinestore.controller;
 
 import com.comp5348.group06.onlinestore.dto.CustomerDTO;
-import com.comp5348.group06.onlinestore.dto.CustomerRegistrationDTO;
 import com.comp5348.group06.onlinestore.service.CustomerService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/customers")
@@ -22,16 +19,16 @@ public class CustomerController {
     }
 
     @PostMapping
-    public ResponseEntity<CustomerDTO> createCustomer(@Valid @RequestBody CustomerRegistrationDTO registrationDTO) {
-        CustomerDTO createdCustomer = customerService.newCustomer(
-                registrationDTO.getUsername(),
-                registrationDTO.getPassword(),
-                registrationDTO.getEmailAddress(),
-                registrationDTO.getPhoneNumber(),
-                registrationDTO.getFirstName(),
-                registrationDTO.getLastName()
+    public ResponseEntity<CustomerDTO> register(@Valid @RequestBody RegisterRequest request) {
+        CustomerDTO newCustomer = customerService.newCustomer(
+                request.username,
+                request.password,
+                request.emailAddress,
+                request.phoneNumber,
+                request.firstName,
+                request.lastName
         );
-        return ResponseEntity.status(201).body(createdCustomer);
+        return ResponseEntity.status(201).body(newCustomer);
     }
 
     // get user information
@@ -42,16 +39,21 @@ public class CustomerController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CustomerDTO> updateCustomer(@PathVariable Long id, @Valid @RequestBody CustomerDTO customerDTO) {
-        customerDTO.setCustomerId(id);
-        CustomerDTO updatedCustomer = customerService.updateCustomerDetails(customerDTO);
-        return ResponseEntity.ok(updatedCustomer); // HTTP 200 OK
+    public ResponseEntity<CustomerDTO> updateCustomer(@PathVariable Long id, @Valid @RequestBody UpdateCustomerRequest request) {
+        CustomerDTO customer = customerService.updateCustomerDetails(
+                id,
+                request.emailAddress,
+                request.phoneNumber,
+                request.firstName,
+                request.lastName
+        );
+        return ResponseEntity.ok(customer);
     }
 
     @PutMapping("/{id}/password")
-    public ResponseEntity<Void> updatePassword(@PathVariable Long id, @RequestParam String newPassword) {
-        customerService.updatePassword(id, newPassword);
-        return ResponseEntity.noContent().build(); // HTTP 204 No Content
+    public ResponseEntity<CustomerDTO> updatePassword(@PathVariable Long id, @RequestBody UpdatePasswordRequest request) {
+        CustomerDTO customer = customerService.updatePassword(id, request.password);
+        return ResponseEntity.ok(customer);
     }
 
     @DeleteMapping("/{id}")
@@ -61,8 +63,8 @@ public class CustomerController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<CustomerDTO> login(@Valid @RequestParam String username, @RequestParam String password) {
-        CustomerDTO customerDTO = customerService.loginCustomer(username, password);
+    public ResponseEntity<CustomerDTO> login(@Valid @RequestBody LoginRequest request) {
+        CustomerDTO customerDTO = customerService.loginCustomer(request.username, request.password);
         return ResponseEntity.ok(customerDTO);
     }
 
@@ -72,5 +74,29 @@ public class CustomerController {
         return ResponseEntity.ok(message);
     }
 
+    public static class RegisterRequest {
+        public String username;
+        public String password;
+        public String emailAddress;
+        public long phoneNumber;
+        public String firstName;
+        public String lastName;
+    }
+
+    public static class UpdateCustomerRequest {
+        public String emailAddress;
+        public long phoneNumber;
+        public String firstName;
+        public String lastName;
+    }
+
+    public static class UpdatePasswordRequest {
+        public String password;
+    }
+
+    public static class LoginRequest {
+        public String username;
+        public String password;
+    }
 
 }

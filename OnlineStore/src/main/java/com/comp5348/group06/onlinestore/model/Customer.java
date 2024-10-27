@@ -35,7 +35,7 @@ public class Customer {
     @Column(nullable = false, unique = true)
     private String emailAddress;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private long phoneNumber;
 
     @Column(nullable = false)
@@ -62,7 +62,6 @@ public class Customer {
         this.firstName = "group06";
         this.lastName = "comp5348";
         this.phoneNumber = 534806000;
-        this.address = "sample address";
     }
     */
 

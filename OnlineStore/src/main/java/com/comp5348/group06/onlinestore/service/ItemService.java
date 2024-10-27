@@ -76,14 +76,14 @@ public class ItemService {
     }
 
     @Transactional
-    public ItemDTO updateItemDetails(ItemDTO itemDTO) {
-        Item item = itemRepository.findById(itemDTO.getItemId())
-                .orElseThrow(() -> new ItemNotFoundException(itemDTO.getItemId()));
-        item.setName(itemDTO.getName());
-        item.setCategory(itemDTO.getCategory());
-        item.setPrice(itemDTO.getPrice());
-        item.setDescription(itemDTO.getDescription());
-        item.setImageUrl(itemDTO.getImageUrl());
+    public ItemDTO updateItemDetails(long itemId, String name, String category, Double price, String description, String imageUrl) {
+        Item item = itemRepository.findById(itemId)
+                .orElseThrow(() -> new ItemNotFoundException(itemId));
+        item.setName(name);
+        item.setCategory(category);
+        item.setPrice(price);
+        item.setDescription(description);
+        item.setImageUrl(imageUrl);
         return new ItemDTO(itemRepository.save(item));
     }
 

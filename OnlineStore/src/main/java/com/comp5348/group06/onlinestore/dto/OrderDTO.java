@@ -2,7 +2,9 @@ package com.comp5348.group06.onlinestore.dto;
 
 import com.comp5348.group06.onlinestore.model.*;
 import com.comp5348.group06.onlinestore.status.OrderEnum;
+import com.comp5348.group06.onlinestore.status.PaymentEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import jakarta.persistence.Column;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,6 +21,8 @@ public class OrderDTO {
     private Long customerId;
     private long itemId;
     private int itemAmount;
+    private PaymentEnum.PaymentMethods paymentMethod;
+    private int cardNumber;
     private Long paymentId;
     private String shippingAddress;
     private OrderEnum.OrderStatus orderStatus;
@@ -34,6 +38,8 @@ public class OrderDTO {
         this.customerId = orderEntity.getCustomer().getCustomerId();
         this.itemId = orderEntity.getItem().getItemId();
         this.itemAmount = orderEntity.getItemAmount();
+        this.paymentMethod = orderEntity.getPaymentMethod();
+        this.cardNumber = orderEntity.getCardNumber();
         this.paymentId = orderEntity.getPayment().getPaymentId();
         this.shippingAddress = orderEntity.getShippingAddress();
         this.orderStatus = orderEntity.getOrderStatus();

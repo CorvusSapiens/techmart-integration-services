@@ -34,13 +34,21 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     implementation 'jakarta.validation:jakarta.validation-api:3.0.0'
     implementation 'org.hibernate.validator:hibernate-validator:6.2.0.Final'
-    implementation 'org.glassfish:javax.el:3.0.0'
+    implementation 'org.glassfish:javax.el:3.0.1-b12'
     testImplementation 'org.mockito:mockito-core:4.0.0'
+    // RabbitMQ
     implementation 'org.springframework.boot:spring-boot-starter-amqp'
+    // Security
     implementation 'org.springframework.boot:spring-boot-starter-security'
+    // Feign
     implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+
+    // Resilience4j
     implementation 'io.github.resilience4j:resilience4j-spring-boot2'
     implementation 'io.github.resilience4j:resilience4j-spring-boot2-autoconfigure'
+
+    // Eureka
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
 }
 
 tasks.named('test') {

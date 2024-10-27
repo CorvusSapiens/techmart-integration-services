@@ -20,15 +20,15 @@ public class ItemController {
     }
 
     @PostMapping
-    public ResponseEntity<ItemDTO> createItem(@Valid @RequestBody ItemDTO itemDTO) {
-        ItemDTO createdItem = itemService.createItem(
-                itemDTO.getName(),
-                itemDTO.getCategory(),
-                itemDTO.getPrice(),
-                itemDTO.getDescription(),
-                itemDTO.getImageUrl()
+    public ResponseEntity<ItemDTO> createItem(@Valid @RequestBody CreateItemRequest request) {
+        ItemDTO newItem = itemService.createItem(
+                request.name,
+                request.category,
+                request.price,
+                request.description,
+                request.imageUrl
         );
-        return ResponseEntity.status(201).body(createdItem);
+        return ResponseEntity.status(201).body(newItem);
     }
 
     @GetMapping
@@ -44,14 +44,21 @@ public class ItemController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<ItemDTO>> searchItems(@RequestParam String keyword) {
-        List<ItemDTO> items = itemService.searchItems(keyword);
+    public ResponseEntity<List<ItemDTO>> searchItems(@RequestBody SearchRequest request) {
+        List<ItemDTO> items = itemService.searchItems(request.keyword);
         return ResponseEntity.ok(items);
     }
 
-    @PutMapping
-    public ResponseEntity<ItemDTO> updateItemDetails(@Valid @RequestBody ItemDTO itemDTO) {
-        ItemDTO updatedItem = itemService.updateItemDetails(itemDTO);
+    @PutMapping("/{id}")
+    public ResponseEntity<ItemDTO> updateItemDetails(@PathVariable Long id, @Valid @RequestBody UpdateRequest request) {
+        ItemDTO updatedItem = itemService.updateItemDetails(
+                id,
+                request.name,
+                request.category,
+                request.price,
+                request.description,
+                request.imageUrl
+        );
         return ResponseEntity.ok(updatedItem);
     }
 
@@ -59,5 +66,25 @@ public class ItemController {
     public ResponseEntity<Void> deleteItem(@PathVariable Long id) {
         itemService.deleteItem(id);
         return ResponseEntity.noContent().build();
+    }
+
+    public static class CreateItemRequest {
+        public String name;
+        public String category;
+        public Double price;
+        public String description;
+        public String imageUrl;
+    }
+
+    public static class SearchRequest {
+        public String keyword;
+    }
+
+    public static class UpdateRequest {
+        public String name;
+        public String category;
+        public Double price;
+        public String description;
+        public String imageUrl;
     }
 }
