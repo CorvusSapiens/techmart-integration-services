@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter
@@ -16,22 +17,10 @@ public class TransactionRecord {
     private long transactionRecordId;
 
     @Column(nullable = false)
-    private Double amount;
-
-    private String memo;
+    private BigDecimal amount;
 
     @Column(nullable = false)
     private LocalDateTime time;
-
-    @Getter
-    @ManyToOne
-    @JoinColumn
-    private Account toAccount;
-
-    @Getter
-    @ManyToOne
-    @JoinColumn
-    private Account fromAccount;
 
     @Version
     private int version;
@@ -42,14 +31,33 @@ public class TransactionRecord {
     @Enumerated(EnumType.STRING)
     private TransactionEnum.TransactionStatus status;
 
-    public TransactionRecord(Double amount, Account fromAccount, Account toAccount, String memo, TransactionEnum.TransactionType transactionType, TransactionEnum.TransactionStatus status) {
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TransactionEnum.PaymentStatus paymentStatus;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TransactionEnum.RefundStatus refundStatus;
+
+    public TransactionRecord(BigDecimal amount, TransactionEnum.TransactionType transactionType, TransactionEnum.TransactionStatus status) {
         this.amount = amount;
         this.time = LocalDateTime.now();
-        this.fromAccount = fromAccount;
-        this.toAccount = toAccount;
-        this.memo = memo;
         this.transactionType = transactionType;
         this.status = status;
+    }
+
+    public TransactionRecord(BigDecimal amount, TransactionEnum.TransactionType transactionType, TransactionEnum.PaymentStatus paymentStatus){
+        this.amount = amount;
+        this.time = LocalDateTime.now();
+        this.transactionType = transactionType;
+        this.paymentStatus = paymentStatus;
+    }
+
+    public TransactionRecord(BigDecimal amount, TransactionEnum.TransactionType transactionType, TransactionEnum.RefundStatus refundStatus){
+        this.amount = amount;
+        this.time = LocalDateTime.now();
+        this.transactionType = transactionType;
+        this.refundStatus = refundStatus;
     }
 
 }

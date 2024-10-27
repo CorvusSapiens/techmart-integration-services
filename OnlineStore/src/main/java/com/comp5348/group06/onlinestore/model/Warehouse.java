@@ -46,11 +46,9 @@ public class Warehouse {
     private String emailAddress;
 
     @OneToMany(mappedBy = "warehouse", cascade = CascadeType.ALL)
-    @Column
     private Collection<WarehouseItem> warehouseItems = new ArrayList<>();
 
     @OneToMany(mappedBy = "warehouse", cascade = CascadeType.ALL)
-    @Column
     private Collection<Delivery> deliveries = new ArrayList<>();
 
     @Column(nullable = false, updatable = false)

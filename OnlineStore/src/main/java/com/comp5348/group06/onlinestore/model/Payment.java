@@ -32,6 +32,10 @@ public class Payment {
     @JoinColumn(name = "order_id", referencedColumnName = "orderId", nullable = false)
     private Order order;
 
+    @ManyToOne
+    @JoinColumn(name = "customer_id", referencedColumnName = "customerId", nullable = false)
+    private Customer customer;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PaymentEnum.PaymentMethods paymentMethod;
@@ -65,9 +69,10 @@ public class Payment {
     //constructor
     public Payment(Order order, BigDecimal amount) {
         this.order = order;
+        this.customer = order.getCustomer();
         this.amount = amount;
         this.paymentMethod = order.getPaymentMethod();
-        this.cardNumber = order.getCardNumber();
+        this.cardNumber = 12345678;
         this.cardStore = 87654321;
     }
 

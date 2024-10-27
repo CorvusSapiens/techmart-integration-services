@@ -18,6 +18,7 @@ public class PaymentDTO {
     private long paymentId;
     private long externalPaymentId;
     private long orderId;
+    private long customerId;
     private PaymentEnum.PaymentMethods paymentMethod;
     private int cardNumber;
     private int cardStore;
@@ -32,6 +33,7 @@ public class PaymentDTO {
         this.paymentId = paymentEntity.getPaymentId();
         this.externalPaymentId = paymentEntity.getExternalPaymentId();
         this.orderId = paymentEntity.getOrder().getOrderId();
+        this.customerId = paymentEntity.getCustomer().getCustomerId();
         this.paymentMethod = paymentEntity.getPaymentMethod();
         this.cardNumber = paymentEntity.getCardNumber();
         this.cardStore = paymentEntity.getCardStore();

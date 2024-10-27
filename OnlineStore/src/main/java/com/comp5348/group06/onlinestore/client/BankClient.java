@@ -9,9 +9,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 @Primary
-@FeignClient(name = "paymentService", fallback = BankClientFallback.class)
-@RequestMapping("/api/payment")
+@FeignClient(name = "bank-service", fallback = BankClientFallback.class)
 public interface BankClient {
-    @PostMapping("/request")
-    PaymentController.PaymentResponse sendPaymentRequest(@RequestBody PaymentController.PaymentRequest request);
+    @PostMapping("/api/payment/request")
+    void sendPaymentRequest(@RequestBody PaymentController.PaymentRequest request);
+
+    @PostMapping("/api/payment/refund")
+    void sendRefundRequest(@RequestBody PaymentController.RefundRequest request);
 }

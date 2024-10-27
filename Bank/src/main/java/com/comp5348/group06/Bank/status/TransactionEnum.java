@@ -16,7 +16,8 @@ public class TransactionEnum {
         COMPLETED,
         SUCCESS,
         FAILED,
-        REFUNDED;
+        REFUNDED,
+        ERROR;
     }
 
     public enum RefundStatus {
@@ -25,7 +26,8 @@ public class TransactionEnum {
         APPROVED,
         REJECTED,
         COMPLETED,
-        FAILED;
+        FAILED,
+        ERROR;
     }
 
     public enum PaymentMethods {

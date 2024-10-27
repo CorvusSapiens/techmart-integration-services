@@ -1,61 +1,67 @@
 package com.comp5348.group06.Bank.controller;
 
-import com.comp5348.group06.Bank.dto.TransferRequest;
-import com.comp5348.group06.Bank.dto.TransactionRecordDTO;
-import com.comp5348.group06.Bank.errors.InsufficientBalanceException;
-import com.comp5348.group06.Bank.errors.NegativeTransferAmountException;
-import com.comp5348.group06.Bank.errors.PaymentMethodsException;
-import com.comp5348.group06.Bank.service.TransactionRecordService;
-import com.comp5348.group06.Bank.status.TransactionEnum;
-import com.comp5348.group06.Bank.status.TransferBalanceLockingMode;
+import com.comp5348.group06.Bank.dto.PaymentRequest;
+import com.comp5348.group06.Bank.dto.RefundRequest;
+import com.comp5348.group06.Bank.service.PaymentService;
+import com.comp5348.group06.Bank.service.RefundService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-
 @RestController
-@RequestMapping("/customer/{fromCustomerId}/account/{fromAccountId}/transaction_record")
+@RequestMapping("/api/payment")
 public class TransactionRecordController {
 
-    private final TransactionRecordService transactionRecordService;
+    private final PaymentService paymentService;
+    private final RefundService refundService;
 
     @Autowired
-    public TransactionRecordController(TransactionRecordService transactionRecordService) {
-        this.transactionRecordService = transactionRecordService;
+    public TransactionRecordController(PaymentService paymentService, RefundService refundService) {
+        this.paymentService = paymentService;
+        this.refundService = refundService;
     }
 
-    @PostMapping("/transfer")
-    public ResponseEntity<?> transfer(@PathVariable Long fromCustomerId,
-                                      @PathVariable Long fromAccountId,
-                                      @RequestBody TransferRequest request) {
-//        TransferBalanceLockingMode lockingMode = request.getLockingMode();
-        try {
-            TransactionRecordDTO transactionRecord = transactionRecordService
-                    .performTransaction(fromCustomerId, fromAccountId,
-                            request.toCustomerId, request.toAccountId,
-                            request.amount, request.memo
-//                            lockingMode
-                    );
-            return ResponseEntity.ok(Map.of(
-                    "type", request.transactionType,
-                    "status", TransactionEnum.TransactionStatus.APPROVED,
-                    "transaction", transactionRecord
-            ));
-        } catch (InsufficientBalanceException | PaymentMethodsException | NegativeTransferAmountException e) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "type", request.transactionType,
-                    "status", TransactionEnum.TransactionStatus.FAILED,
-                    "message", e
-            ));
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body(Map.of(
-                    "type", request.transactionType,
-                    "status", TransactionEnum.TransactionStatus.ERROR,
-                    "message", e
-            ));
-        }
+    @PostMapping("/request")
+    public void receivePaymentRequest(@RequestBody PaymentRequest request){
+        paymentService.processPayment(request);
     }
+
+    @PostMapping("/refund")
+    public void receiveRefundRequest(@RequestBody RefundRequest request){
+        refundService.processRefund(request);
+    }
+
+
+//    @PostMapping("/transfer")
+//    public ResponseEntity<?> transfer(@PathVariable Long fromCustomerId,
+//                                      @PathVariable Long fromAccountId,
+//                                      @RequestBody TransferRequest request) {
+////        TransferBalanceLockingMode lockingMode = request.getLockingMode();
+//        try {
+//            TransactionRecordDTO transactionRecord = transactionRecordService
+//                    .performTransaction(fromCustomerId, fromAccountId,
+//                            request.toCustomerId, request.toAccountId,
+//                            request.amount, request.memo
+////                            lockingMode
+//                    );
+//            return ResponseEntity.ok(Map.of(
+//                    "type", request.transactionType,
+//                    "status", TransactionEnum.TransactionStatus.APPROVED,
+//                    "transaction", transactionRecord
+//            ));
+//        } catch (InsufficientBalanceException | PaymentMethodsException | NegativeTransferAmountException e) {
+//            return ResponseEntity.badRequest().body(Map.of(
+//                    "type", request.transactionType,
+//                    "status", TransactionEnum.TransactionStatus.FAILED,
+//                    "message", e
+//            ));
+//        } catch (Exception e) {
+//            return ResponseEntity.status(500).body(Map.of(
+//                    "type", request.transactionType,
+//                    "status", TransactionEnum.TransactionStatus.ERROR,
+//                    "message", e
+//            ));
+//        }
+//    }
 
 //    @PostMapping("/deposit")
 //    public ResponseEntity<?> deposit(@PathVariable("fromCustomerId") Long toCustomerId,

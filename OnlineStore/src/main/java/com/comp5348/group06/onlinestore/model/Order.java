@@ -55,15 +55,12 @@ public class Order {
     @Column(nullable = false)
     private BigDecimal totalPrice;
 
-    @Column
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
     private Payment payment;
 
-    @Column
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private Collection<Delivery> deliveries = new ArrayList<>();
 
-    @Column
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private Collection<Email> emails = new ArrayList<>();
 

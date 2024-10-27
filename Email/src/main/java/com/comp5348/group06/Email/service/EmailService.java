@@ -1,100 +1,112 @@
 package com.comp5348.group06.Email.service;
 
 import com.comp5348.group06.Email.client.EmailFromStoreClient;
+import com.comp5348.group06.Email.config.RabbitDeliveryStatusConfig;
+import com.comp5348.group06.Email.config.RabbitEmailResponseConfig;
+import com.comp5348.group06.Email.config.RabbitOrderStatusConfig;
 import com.comp5348.group06.Email.dto.EmailRequest;
+import com.comp5348.group06.Email.dto.EmailResponse;
 import com.comp5348.group06.Email.model.Email;
 import com.comp5348.group06.Email.repository.EmailRepository;
 import com.comp5348.group06.Email.status.EmailEnum;
 import io.github.resilience4j.retry.annotation.Retry;
 import jakarta.transaction.Transactional;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+
+import java.util.Objects;
 
 @Service
 public class EmailService {
     private final EmailRepository emailRepository;
-    private final EmailFromStoreClient emailFromStoreClient;
+
+    private final RabbitTemplate rabbitTemplate;
 
     @Autowired
-    public EmailService(EmailRepository emailRepository, EmailFromStoreClient emailFromStoreClient){
+    public EmailService(EmailRepository emailRepository, RabbitTemplate rabbitTemplate){
         this.emailRepository = emailRepository;
-        this.emailFromStoreClient = emailFromStoreClient;
-    }
-
-    @RabbitListener(queues = "${rabbitmq.queue.emailRequest}")
-    public EmailRequest emailToCustomer(EmailRequest emailRequest){
-        Long customerId = emailRequest.getCustomerId();
-        String emailAddress = emailRequest.getEmailAddress();
-        String emailType = emailRequest.getEmailType();
-        String emailStatus = emailRequest.getEmailStatus();
-
-        return new EmailRequest(customerId, emailAddress, emailType, emailStatus);
+        this.rabbitTemplate = rabbitTemplate;
     }
 
     @Retry(name = "emailService", fallbackMethod = "handleRetryFailure")
-    public void storeToCustomer(EmailRequest emailRequest){
-        try {
-            Long customerId = emailRequest.getCustomerId();
-            String emailAddress = emailRequest.getEmailAddress();
-            String emailType = emailRequest.getEmailType();
-            String emailStatus = emailRequest.getEmailStatus();
-            emailFromStoreClient.storeToCustomerEmail(customerId, emailAddress, emailType, emailStatus);
-        } catch (Exception e) {
-            handleRetryFailure(emailRequest, e);
-        }
+    @RabbitListener(queues = "email.queue")
+    public void storeToEmail(EmailRequest emailRequest){
+
+        processEmail(emailRequest);
     }
 
     public void handleRetryFailure(EmailRequest emailRequest, Throwable throwable){
-        Long customerId = emailRequest.getCustomerId();
 
-        String errorMessage = String.format("Fallback: Unable to send email for customer %d. Error: %s",
-                customerId, throwable.getMessage());
+        String errorMessage = String.format("Fallback: Unable to send email for sender %s. Error: %s",
+                emailRequest.getSenderEmail(), throwable.getMessage());
         System.err.println(errorMessage);
+
+        EmailResponse emailResponse = new EmailResponse(emailRequest.getEmailId(), null, EmailEnum.EmailStatus.FAILED.toString());
+        sendEmailBasedOnSubject(emailRequest, emailResponse);
     }
 
-    @Transactional
-    public void sendOrderFailureEmail(EmailRequest emailRequest) {
-        storeToCustomer(emailRequest);
-        EmailRequest emailRequestPrint = emailToCustomer(emailRequest);
+    public void processEmail(EmailRequest emailRequest) {
+        Long emailId = emailRequest.getEmailId();
+        Long externalId_pending = saveEmailRecord(emailRequest);
 
-        Long customerId = emailRequestPrint.getCustomerId();
-        String emailAddress = emailRequest.getEmailAddress();
-        String emailStatus = EmailEnum.EmailStatus.FAILED.toString();
+        EmailResponse pendingResponse = createEmailResponse(emailId, externalId_pending, EmailEnum.EmailStatus.PENDING.toString());
 
-        System.out.println("[Order Failure] Sent email to customer with ID: " + customerId +
-                ", email address: " + emailAddress +
-                ", email status: " + emailStatus);
+        sendEmailBasedOnSubject(emailRequest, pendingResponse);
+
+        Long externalId_sent = saveEmailRecord(emailRequest);
+        EmailResponse sentResponse = createEmailResponse(emailId, externalId_sent, EmailEnum.EmailStatus.SENT.toString());
+
+        sendEmailBasedOnSubject(emailRequest, sentResponse);
     }
 
-    @Transactional
-    public void sendDeliveryEmail(EmailRequest emailRequest) {
-
-        storeToCustomer(emailRequest);
-        EmailRequest emailRequestPrint = emailToCustomer(emailRequest);
-
-        Long customerId = emailRequestPrint.getCustomerId();
-        String emailAddress = emailRequest.getEmailAddress();
-        String emailType = EmailEnum.EmailType.DELIVERY.toString();
-        String emailStatus = emailRequest.getEmailStatus();
-
-        System.out.println("[Delivery Notification] Sent email to customer with ID: " + customerId +
-                ", email address: " + emailAddress +
-                ", delivery status: " + emailType + emailStatus);
+    private void sendEmailBasedOnSubject(EmailRequest emailRequest, EmailResponse emailResponse) {
+        switch (emailRequest.getSubject()) {
+            case "Order Failure":
+                sendOrderFailureEmail(emailRequest, emailResponse);
+                break;
+            case "Delivery Notification":
+                sendDeliveryEmail(emailRequest, emailResponse);
+                break;
+            case "Refund Status":
+                sendRefundStatusEmail(emailRequest, emailResponse);
+                break;
+            default:
+                System.err.println("Unknown email subject: " + emailRequest.getSubject());
+        }
     }
 
-    @Transactional
-    public void sendRefundStatusEmail(EmailRequest emailRequest) {
-        storeToCustomer(emailRequest);
-        EmailRequest emailRequestPrint = emailToCustomer(emailRequest);
+    private Long saveEmailRecord(EmailRequest emailRequest){
+        Email email = new Email(emailRequest.getSenderEmail(), emailRequest.getRecipientEmail(), emailRequest.getSubject(), emailRequest.getBody());
+        emailRepository.save(email);
+        return email.getEmailId();
+    }
 
-        Long customerId = emailRequestPrint.getCustomerId();
-        String emailAddress = emailRequest.getEmailAddress();
-        String emailType = EmailEnum.EmailType.REFUND.toString();
-        String emailStatus = emailRequest.getEmailStatus();
+    private EmailResponse createEmailResponse(Long emailId, Long externalId, String emailStatus){
+        return new EmailResponse(emailId, externalId, emailStatus);
+    }
 
-        System.out.println("[Refund Status] Sent email to customer with ID: " + customerId +
-                ", email address: " + emailAddress +
-                ", payment status: " + emailType + emailStatus);
+    public void sendOrderFailureEmail(EmailRequest emailRequest, EmailResponse emailResponse) {
+        String routingKey = RabbitOrderStatusConfig.ORDER_ROUTING_KEY;
+        rabbitTemplate.convertAndSend(routingKey, emailResponse);
+        System.out.println("[Order Failure] Sent email to address: " + emailRequest.getRecipientEmail() +
+                ", email status: " + emailResponse.getEmailStatus());
+    }
+
+    public void sendDeliveryEmail(EmailRequest emailRequest, EmailResponse emailResponse) {
+        String routingKey = RabbitDeliveryStatusConfig.DELIVERY_STATUS_ROUTING_KEY;
+        rabbitTemplate.convertAndSend(routingKey, emailResponse);
+
+        System.out.println("[Delivery Notification] Sent email to address: " + emailRequest.getRecipientEmail() +
+                ", email status: " + emailResponse.getEmailStatus());
+    }
+
+    public void sendRefundStatusEmail(EmailRequest emailRequest, EmailResponse emailResponse) {
+        String routingKey = RabbitEmailResponseConfig.EMAIL_RESPONSE_ROUTING_KEY;
+        rabbitTemplate.convertAndSend(routingKey, emailResponse);
+        System.out.println("[Refund Status] Sent email to address: " + emailRequest.getRecipientEmail() +
+                ", email status: " + emailResponse.getEmailStatus());
     }
 }

@@ -36,9 +36,7 @@ public class PaymentController {
     }
 
     @PostMapping("/request")
-    public PaymentResponse sendPaymentRequest(@RequestBody PaymentRequest request) {
-        return bankClient.sendPaymentRequest(request);
-    }
+    public void sendPaymentRequest(@RequestBody PaymentRequest request) {}
 
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<List<PaymentDTO>> getPaymentsByCustomer(@PathVariable Long customerId) {

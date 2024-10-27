@@ -19,7 +19,7 @@ repositories {
 }
 
 ext {
-	springCloudVersion = '2022.0.4'
+	springCloudVersion = '2023.0.3'
 }
 
 dependencies {

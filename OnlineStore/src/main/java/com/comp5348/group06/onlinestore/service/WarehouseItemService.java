@@ -71,7 +71,8 @@ public class WarehouseItemService {
     @Transactional
     public WarehouseItemDTO findOneByWarehouse (Long itemId, Long warehouseId){
         Warehouse warehouse = warehouseRepository.getReferenceById(warehouseId);
-        WarehouseItem warehouseItem = warehouseItemRepository.findByItemIdAndWarehouse(itemId, warehouse)
+        Item item = itemRepository.getReferenceById(itemId);
+        WarehouseItem warehouseItem = warehouseItemRepository.findByItemAndWarehouse(item, warehouse)
                 .orElseThrow(() -> new WarehouseItemNotFoundException(itemId));
         return new WarehouseItemDTO(warehouseItem);
     }
@@ -79,7 +80,8 @@ public class WarehouseItemService {
     @Transactional
     public int getTotalStock (Long itemId) {
         int totalStock = 0;
-        List<WarehouseItem> warehouseItems = warehouseItemRepository.findAllByItemId(itemId);
+        Item item = itemRepository.getReferenceById(itemId);
+        List<WarehouseItem> warehouseItems = warehouseItemRepository.findAllByItem(item);
         for (WarehouseItem warehouseItem : warehouseItems) {
             totalStock += warehouseItem.getStock();
         }
@@ -89,7 +91,8 @@ public class WarehouseItemService {
     @Transactional
     public int getSingleStock (Long itemId, Long warehouseId) {
         Warehouse warehouse = warehouseRepository.getReferenceById(warehouseId);
-        WarehouseItem warehouseItem = warehouseItemRepository.findByItemIdAndWarehouse(itemId, warehouse)
+        Item item = itemRepository.getReferenceById(itemId);
+        WarehouseItem warehouseItem = warehouseItemRepository.findByItemAndWarehouse(item, warehouse)
                 .orElseThrow(() -> new WarehouseItemNotFoundException(warehouseId));
         int stock = warehouseItem.getStock();
         return stock;
@@ -121,7 +124,8 @@ public class WarehouseItemService {
     @Transactional
     public WarehouseItemDTO updateSingleStockAfterOrder (Long itemId, Long warehouseId, int soldStock) {
         Warehouse warehouse = warehouseRepository.getReferenceById(warehouseId);
-        WarehouseItem warehouseItem = warehouseItemRepository.findByItemIdAndWarehouse(itemId, warehouse)
+        Item item = itemRepository.getReferenceById(itemId);
+        WarehouseItem warehouseItem = warehouseItemRepository.findByItemAndWarehouse(item, warehouse)
                 .orElseThrow(() -> new WarehouseItemNotFoundException(itemId));
         int newStock = warehouseItem.getStock() - soldStock;
         warehouseItem.setStock(newStock);
@@ -156,7 +160,7 @@ public class WarehouseItemService {
         List<Warehouse> allWarehouses = warehouseRepository.findAll();
 
         for (Warehouse warehouse : allWarehouses) {
-            WarehouseItem warehouseItem = warehouseItemRepository.findByItemIdAndWarehouse(item.getItemId(), warehouse)
+            WarehouseItem warehouseItem = warehouseItemRepository.findByItemAndWarehouse(item, warehouse)
                     .orElseThrow( () -> new WarehouseItemNotFoundException(item.getItemId()));
             int stock = warehouseItem.getStock();
             if (stock >= amount) {
@@ -167,7 +171,7 @@ public class WarehouseItemService {
         }
         int temp = 0;
         for (Warehouse warehouse : allWarehouses) {
-            WarehouseItem warehouseItem = warehouseItemRepository.findByItemIdAndWarehouse(item.getItemId(), warehouse)
+            WarehouseItem warehouseItem = warehouseItemRepository.findByItemAndWarehouse(item, warehouse)
                     .orElseThrow( () -> new WarehouseItemNotFoundException(item.getItemId()));
             int stock = warehouseItem.getStock();
             if(stock == 0) {

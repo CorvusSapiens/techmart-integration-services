@@ -18,8 +18,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
+import java.math.BigDecimal;
+
 @Service
 public class TransactionRecordService {
+
     private final AccountRepository accountRepository;
     private final TransactionRecordRepository transactionRecordRepository;
     private final StoreFeignClient storeFeignClient;
@@ -64,11 +67,12 @@ public class TransactionRecordService {
         return "Fallback: Failed to update order status.";
     }
 
+
     @Transactional
     public TransactionRecordDTO performTransaction(
             Long fromCustomerId, Long fromAccountId,
             Long toCustomerId, Long toAccountId,
-            Double amount, String memo)
+            BigDecimal amount, String memo)
             throws InsufficientBalanceException, HttpClientErrorException {
 
         Account fromAccount = accountRepository.getReferenceById(fromAccountId);
@@ -96,7 +100,7 @@ public class TransactionRecordService {
 
             return new TransactionRecordDTO(
                     transactionRecordRepository.save(new TransactionRecord(
-                            amount, fromAccount, toAccount, memo, transactionType, transactionStatus))
+                            amount,  transactionType, transactionStatus))
             );
 
         } catch (Exception e) {
@@ -107,11 +111,11 @@ public class TransactionRecordService {
 
     }
 
-    private void validateTransaction(Account fromAccount, Long fromCustomerId, Account toAccount, String memo, Double amount)
+    private void validateTransaction(Account fromAccount, Long fromCustomerId, Account toAccount, String memo, BigDecimal amount)
             throws InsufficientBalanceException, NegativeTransferAmountException, PaymentMethodsException {
 
         String message = "";
-        if (amount <= 0) {
+        if (amount.compareTo(BigDecimal.valueOf(0.01)) <= 0) {
             message = new NegativeTransferAmountException().toString();
             handleTransactionError(amount, fromAccount, toAccount, memo, message);
             throw new NegativeTransferAmountException();
@@ -124,11 +128,11 @@ public class TransactionRecordService {
                 throw new PaymentMethodsException();
             }
 
-            if (fromAccount.getBalance() < amount) {
-                message = new InsufficientBalanceException().toString();
-                handleTransactionError(amount, fromAccount, toAccount, memo, message);
-                throw new InsufficientBalanceException();
-            }
+//            if (BigDecimal.valueOf(fromAccount.getBalance()).compareTo(amount) < 0) {
+//                message = new InsufficientBalanceException().toString();
+//                handleTransactionError(amount, fromAccount, toAccount, memo, message);
+//                throw new InsufficientBalanceException();
+//            }
         }
     }
 
@@ -146,15 +150,15 @@ public class TransactionRecordService {
 
 
 
-    private void saveTransactionRecord(Double amount, Account fromAccount, Account toAccount,
+    private void saveTransactionRecord(BigDecimal amount, Account fromAccount, Account toAccount,
                                        String memo, TransactionEnum.TransactionType transactionType,
                                        TransactionEnum.TransactionStatus transactionStatus) {
         TransactionRecord transactionRecord = new TransactionRecord(
-                amount, fromAccount, toAccount, memo, transactionType, transactionStatus);
+                amount, transactionType, transactionStatus);
         transactionRecordRepository.save(transactionRecord);
     }
 
-    private void handleTransactionError(Double amount, Account fromAccount, Account toAccount,
+    private void handleTransactionError(BigDecimal amount, Account fromAccount, Account toAccount,
                                         String memo, String message) {
         TransactionEnum.TransactionType transactionType = determineTransactionType(fromAccount);
         TransactionEnum.TransactionStatus transactionStatus = TransactionEnum.TransactionStatus.ERROR;
@@ -169,5 +173,10 @@ public class TransactionRecordService {
         updateOrderStatus(orderId, transactionStatus.toString(), transactionType.toString(), message);
 
     }
+
+//    @Transactional
+//    public Long getTransactionId(){
+//        Long transactionId =
+//    }
 
 }

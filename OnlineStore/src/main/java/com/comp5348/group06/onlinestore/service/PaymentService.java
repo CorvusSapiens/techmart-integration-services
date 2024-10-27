@@ -5,10 +5,7 @@ import com.comp5348.group06.onlinestore.Config.RabbitPaymentConfig;
 import com.comp5348.group06.onlinestore.Config.RabbitRefundConfig;
 import com.comp5348.group06.onlinestore.Config.RabbitPaymentStatusConfig;
 import com.comp5348.group06.onlinestore.client.BankClient;
-import com.comp5348.group06.onlinestore.client.BankRefundClient;
-import com.comp5348.group06.onlinestore.controller.DeliveryController;
 import com.comp5348.group06.onlinestore.controller.OrderController;
-import com.comp5348.group06.onlinestore.model.Delivery;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.comp5348.group06.onlinestore.controller.PaymentController;
@@ -29,7 +26,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -40,15 +36,15 @@ public class PaymentService {
     private final ObjectMapper objectMapper;
     private RabbitTemplate rabbitTemplate;
 
-    private BankRefundClient bankRefundClient;
+    private BankClient bankClient;
 
-    public PaymentService(PaymentRepository paymentRepository, CustomerRepository customerRepository, OrderRepository orderRepository, ObjectMapper objectMapper, RabbitTemplate rabbitTemplate, BankClient bankClient, BankRefundClient bankRefundClient) {
+    public PaymentService(PaymentRepository paymentRepository, CustomerRepository customerRepository, OrderRepository orderRepository, ObjectMapper objectMapper, RabbitTemplate rabbitTemplate, BankClient bankClient1) {
         this.paymentRepository = paymentRepository;
         this.customerRepository = customerRepository;
         this.orderRepository = orderRepository;
         this.objectMapper = objectMapper;
         this.rabbitTemplate = rabbitTemplate;
-        this.bankRefundClient = bankRefundClient;
+        this.bankClient = bankClient1;
     }
 
     @Transactional
@@ -197,7 +193,7 @@ public class PaymentService {
                     refundRequest.cardCustomer = payment.getCardNumber();
                     refundRequest.cardStore = payment.getCardStore();
                     refundRequest.amount = payment.getAmount();
-                    bankRefundClient.sendRefundRequest(refundRequest);
+                    bankClient.sendRefundRequest(refundRequest);
                 }
             }
         }catch (Exception e){
@@ -210,8 +206,7 @@ public class PaymentService {
     public void receiveRefundMessage(String message) {
         try {
             PaymentController.RefundResponse refundResponse = objectMapper.readValue(message, PaymentController.RefundResponse.class);
-            Payment payment = paymentRepository.findByExternalPaymentId(refundResponse.externalId)
-                    .orElseThrow(() -> new PaymentNotFoundException(refundResponse.externalId));
+            Payment payment = paymentRepository.getReferenceById(refundResponse.paymentId);
             long paymentId = payment.getPaymentId();
             if(payment.getPaymentStatus() != PaymentEnum.PaymentStatus.REFUND) {
                 throw new InvalidPaymentStatusException();

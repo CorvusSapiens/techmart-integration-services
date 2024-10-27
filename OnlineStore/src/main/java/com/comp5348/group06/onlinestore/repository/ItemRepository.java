@@ -10,6 +10,4 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
     List<Item> findAllByNameContainingIgnoreCase(String name);
     List<Item> findAllByCategoryContainingIgnoreCase(String category);
     List<Item> findAllByDescriptionContainingIgnoreCase(String description);
-    @Query("SELECT SUM(wi.stock) FROM WarehouseItem wi WHERE wi.item.itemId = :itemId")
-    int getTotalStockByItemId(Long itemId);
 }

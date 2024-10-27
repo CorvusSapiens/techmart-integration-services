@@ -8,15 +8,17 @@ import java.io.Serializable;
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class EmailRequest implements Serializable {
-    private Long customerId;
-    private String emailAddress;
-    private String emailType;
-    private String emailStatus;
+    private Long emailId;
+    private String senderEmail;
+    private String recipientEmail;
+    private String subject;
+    private String body;
 
-    public EmailRequest(Long customerId, String emailAddress, String emailType, String emailStatus){
-        this.customerId = customerId;
-        this.emailAddress = emailAddress;
-        this.emailType = emailType;
-        this.emailStatus = emailStatus;
+    public EmailRequest(Long emailId, String senderEmail, String recipientEmail, String subject, String body){
+        this.emailId = emailId;
+        this.senderEmail = senderEmail;
+        this.recipientEmail = recipientEmail;
+        this.subject = subject;
+        this.body = body;
     }
 }

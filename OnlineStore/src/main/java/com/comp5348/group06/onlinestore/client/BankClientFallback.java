@@ -9,12 +9,12 @@ import org.springframework.stereotype.Component;
 public class BankClientFallback implements BankClient {
     private static final Logger logger = LoggerFactory.getLogger(BankClientFallback.class);
     @Override
-    public PaymentController.PaymentResponse sendPaymentRequest(PaymentController.PaymentRequest request) {
+    public void sendPaymentRequest(PaymentController.PaymentRequest request) {
         logger.warn("Fallback: Unable to reach bank service. Request: {}", request);
-        PaymentController.PaymentResponse fallbackResponse = new PaymentController.PaymentResponse();
-        fallbackResponse.paymentStatus = "FAILED";
-        fallbackResponse.failureReason = "Bank payment service is unavailable";
-        return fallbackResponse;
+    }
+    @Override
+    public void sendRefundRequest(PaymentController.RefundRequest request) {
+        logger.warn("Fallback: Unable to process refund request. Request: {}", request);;
     }
 }
 

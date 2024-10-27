@@ -1,31 +1,46 @@
 package com.comp5348.group06.Email.config;
 
-import org.springframework.amqp.core.Binding;
-import org.springframework.amqp.core.BindingBuilder;
-import org.springframework.amqp.core.DirectExchange;
-import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class RabbitMQConfig {
-    public static final String EXCHANGE_NAME = "store.message.exchange";
-    public static final String STORE_QUEUE = "store.message.queue";
-    public static final String STORE_ROUTING_KEY = "message.status.store";
+    public static final String EMAIL_QUEUE_REQUEST = "email.queue";
+    public static final String EMAIL_QUEUE_RESPONSE = "emailResponse.queue";
+    public static final String EMAIL_EXCHANGE_REQUEST = "email.exchange";
+    public static final String EMAIL_EXCHANGE_RESPONSE = "emailResponse.exchange";
+    public static final String EMAIL_ROUTING_KEY_REQUST = "email.status.update";
+    public static final String EMAIL_ROUTING_KEY_RESPONSE = "emailResponse.status.update";
 
     @Bean
-    public DirectExchange exchange() {
-        return new DirectExchange(EXCHANGE_NAME);
+    public Queue emailRequestQueue() {
+        return new Queue(EMAIL_QUEUE_REQUEST, true);  // 持久化队列
     }
 
     @Bean
-    public Queue storeQueue() {
-        return new Queue(STORE_QUEUE);
+    public Queue emailResponseQueue() {
+        return new Queue(EMAIL_QUEUE_RESPONSE, true);  // 持久化队列
     }
 
     @Bean
-    public Binding storeBinding(Queue storeQueue, DirectExchange exchange) {
-        return BindingBuilder.bind(storeQueue).to(exchange).with(STORE_ROUTING_KEY);
+    public TopicExchange emailRequestExchange() {
+        return new TopicExchange(EMAIL_EXCHANGE_REQUEST);
+    }
+
+    @Bean
+    public TopicExchange emailResponseExchange() {
+        return new TopicExchange(EMAIL_EXCHANGE_RESPONSE);
+    }
+
+    @Bean
+    public Binding requestBinding(Queue emailRequestQueue, TopicExchange emailRequestExchange) {
+        return BindingBuilder.bind(emailRequestQueue).to(emailRequestExchange).with(EMAIL_ROUTING_KEY_REQUST);
+    }
+
+    @Bean
+    public Binding responseBinding(Queue emailResponseQueue, TopicExchange emailResponseExchange) {
+        return BindingBuilder.bind(emailResponseQueue).to(emailResponseExchange).with(EMAIL_ROUTING_KEY_RESPONSE);
     }
 
 }

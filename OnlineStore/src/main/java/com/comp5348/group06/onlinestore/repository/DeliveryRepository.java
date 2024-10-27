@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface DeliveryRepository extends JpaRepository<Delivery, Long> {
-    Optional<Delivery> findByExternalDeliveryId(long id);
     List<Delivery> findAllByOrder(Order order);
     Optional<Delivery> findByDeliveryIdAndOrder(long id, Order order);
 }

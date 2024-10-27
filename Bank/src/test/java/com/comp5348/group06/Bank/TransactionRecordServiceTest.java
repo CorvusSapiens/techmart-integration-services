@@ -16,6 +16,8 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.math.BigDecimal;
+
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -65,7 +67,7 @@ public class TransactionRecordServiceTest {
 
         // 调用方法并进行断言
         TransactionRecordDTO result = transactionRecordService.performTransaction(
-                1L, 1L, 2L, 2L, 100.0, "Test transaction");
+                1L, 1L, 2L, 2L, BigDecimal.valueOf(100.0), "Test transaction");
 
         assertNotNull(result);
         assertEquals(900.0, fromAccount.getBalance());
@@ -87,7 +89,7 @@ public class TransactionRecordServiceTest {
         // 断言抛出 InsufficientBalanceException
         assertThrows(InsufficientBalanceException.class, () -> {
             transactionRecordService.performTransaction(
-                    1L, 1L, 2L, 2L, 100.0, "Test transaction");
+                    1L, 1L, 2L, 2L, BigDecimal.valueOf(100.0), "Test transaction");
         });
 
         // 验证状态更新调用是否发生

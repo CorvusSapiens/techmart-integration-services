@@ -10,17 +10,19 @@ public class EmailEnum {
         ORDER_FAILED,
         DELIVERY,
         REFUND;
-        public enum DeliveryStatus {
-            PICKED_UP,
-            SHIPPING,
-            DELIVERED,
-            LOST
-        }
 
-        public enum RefundStatus {
-            PENDING,
-            COMPLETE,
-            FAILED
-        }
+    }
+
+    public enum DeliveryStatus {
+        PICKED_UP,
+        SHIPPING,
+        DELIVERED,
+        LOST
+    }
+
+    public enum RefundStatus {
+        PENDING,
+        COMPLETE,
+        FAILED
     }
 }

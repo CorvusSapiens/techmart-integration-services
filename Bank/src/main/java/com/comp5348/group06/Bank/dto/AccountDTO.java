@@ -19,6 +19,7 @@ public class AccountDTO {
     private Long id;
     private CustomerDTO customer;
     private String accountName;
+    private String accountNumber;
     private Double balance;
     private TransactionEnum.PaymentMethods paymentMethods;
     private TransactionEnum.AccountType accountType;
@@ -48,6 +49,7 @@ public class AccountDTO {
         this.id = accountEntity.getAccountId();
         this.balance = accountEntity.getBalance();
         this.accountName = accountEntity.getAccountName();
+        this.accountNumber = accountEntity.getAccountNumber();
         this.paymentMethods = accountEntity.getPaymentMethods();
         this.accountType = accountEntity.getAccountType();
 

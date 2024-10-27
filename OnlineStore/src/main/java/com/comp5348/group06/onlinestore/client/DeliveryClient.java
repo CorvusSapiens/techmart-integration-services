@@ -9,8 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @Primary
 @FeignClient(name = "delivery-service", fallback = DeliveryClientFallback.class)
-@RequestMapping("/api/delivery")
 public interface DeliveryClient {
-    @PostMapping("/request")
+    @PostMapping("/api/delivery/request")
     DeliveryController.DeliveryResponse sendDeliveryRequest(@RequestBody DeliveryController.DeliveryRequest deliveryRequest);
 }
