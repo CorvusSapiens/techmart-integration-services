@@ -32,7 +32,7 @@ public class CustomerDTO {
         this.phoneNumber = customerEntity.getPhoneNumber();
         this.firstName = customerEntity.getFirstName();
         this.lastName = customerEntity.getLastName();
-        customerEntity.getOrders().forEach(order ->
+        customerEntity.getCustomerOrders().forEach(order ->
                 this.orderIds.add(order.getOrderId())
         );
         this.createdAt = customerEntity.getCreatedAt();

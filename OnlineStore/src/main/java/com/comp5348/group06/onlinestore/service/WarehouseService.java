@@ -2,13 +2,11 @@ package com.comp5348.group06.onlinestore.service;
 
 import com.comp5348.group06.onlinestore.Config.RabbitOrderStatusConfig;
 import com.comp5348.group06.onlinestore.controller.OrderController;
-import com.comp5348.group06.onlinestore.controller.PaymentController;
 import com.comp5348.group06.onlinestore.dto.WarehouseDTO;
 import com.comp5348.group06.onlinestore.errors.WarehouseNotFoundException;
 import com.comp5348.group06.onlinestore.model.*;
 import com.comp5348.group06.onlinestore.repository.OrderRepository;
 import com.comp5348.group06.onlinestore.repository.WarehouseRepository;
-import com.comp5348.group06.onlinestore.status.PaymentEnum;
 import com.comp5348.group06.onlinestore.status.WarehouseEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
@@ -62,8 +60,8 @@ public class WarehouseService {
 
     @Transactional
     public void updateAllWarehouseStatus(long orderId, WarehouseEnum.WarehouseStatus warehouseStatus){
-        Order order = orderRepository.getReferenceById(orderId);
-        Collection<Delivery> deliveries = order.getDeliveries();
+        CustomerOrder customerOrder = orderRepository.getReferenceById(orderId);
+        Collection<Delivery> deliveries = customerOrder.getDeliveries();
         for (Delivery delivery : deliveries) {
             updateWarehouseStatus(delivery.getWarehouse().getWarehouseId(), warehouseStatus);
         }
@@ -81,17 +79,17 @@ public class WarehouseService {
     public void receiveOrderStatusMessage(String message) {
         try {
             OrderController.OrderStatusMessage statusMessage = objectMapper.readValue(message, OrderController.OrderStatusMessage.class);
-            Order order = orderRepository.getReferenceById(statusMessage.orderId);
-            Payment payment = order.getPayment();
+            CustomerOrder customerOrder = orderRepository.getReferenceById(statusMessage.orderId);
+            Payment payment = customerOrder.getPayment();
             String status = String.valueOf(statusMessage.orderStatus);
             if("STOCK_CHECKED".equalsIgnoreCase(status) ){
-                updateAllWarehouseStatus(order.getOrderId(), WarehouseEnum.WarehouseStatus.STOCK_CHECKED);
+                updateAllWarehouseStatus(customerOrder.getOrderId(), WarehouseEnum.WarehouseStatus.STOCK_CHECKED);
             } else if ("PAYMENT_COMPLETE".equalsIgnoreCase(status)) {
-                updateAllWarehouseStatus(order.getOrderId(), WarehouseEnum.WarehouseStatus.STOCK_RESERVED);
+                updateAllWarehouseStatus(customerOrder.getOrderId(), WarehouseEnum.WarehouseStatus.STOCK_RESERVED);
             } else if ("SHIPPING".equalsIgnoreCase(status)) {
-                updateAllWarehouseStatus(order.getOrderId(), WarehouseEnum.WarehouseStatus.PACKED);
+                updateAllWarehouseStatus(customerOrder.getOrderId(), WarehouseEnum.WarehouseStatus.PACKED);
             } else {
-                updateAllWarehouseStatus(order.getOrderId(), WarehouseEnum.WarehouseStatus.AVAILABLE);
+                updateAllWarehouseStatus(customerOrder.getOrderId(), WarehouseEnum.WarehouseStatus.AVAILABLE);
             }
         }catch (Exception e){
             throw new RuntimeException("Failed to convert JSON to OrderStatusMessage", e);

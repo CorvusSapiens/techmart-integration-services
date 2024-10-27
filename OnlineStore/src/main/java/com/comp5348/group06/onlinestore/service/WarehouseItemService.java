@@ -2,14 +2,12 @@ package com.comp5348.group06.onlinestore.service;
 
 import com.comp5348.group06.onlinestore.Config.RabbitOrderStatusConfig;
 import com.comp5348.group06.onlinestore.controller.OrderController;
-import com.comp5348.group06.onlinestore.controller.PaymentController;
 import com.comp5348.group06.onlinestore.dto.*;
 import com.comp5348.group06.onlinestore.errors.InsufficientStockException;
 import com.comp5348.group06.onlinestore.errors.ItemNotFoundException;
 import com.comp5348.group06.onlinestore.errors.WarehouseItemNotFoundException;
 import com.comp5348.group06.onlinestore.model.*;
 import com.comp5348.group06.onlinestore.repository.*;
-import com.comp5348.group06.onlinestore.status.PaymentEnum;
 import com.comp5348.group06.onlinestore.status.WarehouseEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
@@ -103,8 +101,8 @@ public class WarehouseItemService {
     public boolean checkTotalStock (@RequestParam("itemId") Long itemId, @RequestParam("orderId") Long orderId) {
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new ItemNotFoundException(itemId));
-        Order order = orderRepository.getReferenceById(orderId);
-        int orderAmount = order.getItemAmount();
+        CustomerOrder customerOrder = orderRepository.getReferenceById(orderId);
+        int orderAmount = customerOrder.getItemAmount();
         int totalStock = item.getTotalStock();
         if(orderAmount < totalStock) {
             return true;
@@ -143,19 +141,19 @@ public class WarehouseItemService {
 
     @Transactional
     public void updateStockAfterOrder(long orderId){
-        Order order = orderRepository.getReferenceById(orderId);
-        Collection<Delivery> deliveries = order.getDeliveries();
+        CustomerOrder customerOrder = orderRepository.getReferenceById(orderId);
+        Collection<Delivery> deliveries = customerOrder.getDeliveries();
         for (Delivery delivery : deliveries){
-            updateSingleStockAfterOrder(order.getItem().getItemId(), delivery.getWarehouse().getWarehouseId(), delivery.getDeliveryAmount());
+            updateSingleStockAfterOrder(customerOrder.getItem().getItemId(), delivery.getWarehouse().getWarehouseId(), delivery.getDeliveryAmount());
         }
-        updateTotalStockAfterOrder(order.getOrderId(), order.getItemAmount());
+        updateTotalStockAfterOrder(customerOrder.getOrderId(), customerOrder.getItemAmount());
     }
 
 
     public List<Delivery> allocateWarehouse(Long orderId) {
-        Order order = orderRepository.getReferenceById(orderId);
-        Item item = order.getItem();
-        int amount = order.getItemAmount();
+        CustomerOrder customerOrder = orderRepository.getReferenceById(orderId);
+        Item item = customerOrder.getItem();
+        int amount = customerOrder.getItemAmount();
         List<Delivery> deliveries = new ArrayList<>();
         List<Warehouse> allWarehouses = warehouseRepository.findAll();
 
@@ -165,7 +163,7 @@ public class WarehouseItemService {
             int stock = warehouseItem.getStock();
             if (stock >= amount) {
                 warehouseService.updateWarehouseStatus(warehouse.getWarehouseId(), WarehouseEnum.WarehouseStatus.STOCK_CHECKED);
-                deliveries.add(new Delivery(order, amount, warehouse));
+                deliveries.add(new Delivery(customerOrder, amount, warehouse));
                 return deliveries;
             }
         }
@@ -179,11 +177,11 @@ public class WarehouseItemService {
             }
             if((temp + stock) < amount) {
                 warehouseService.updateWarehouseStatus(warehouse.getWarehouseId(), WarehouseEnum.WarehouseStatus.STOCK_CHECKED);
-                deliveries.add(new Delivery(order, stock, warehouse));
+                deliveries.add(new Delivery(customerOrder, stock, warehouse));
                 temp += stock;
             }else {
                 warehouseService.updateWarehouseStatus(warehouse.getWarehouseId(), WarehouseEnum.WarehouseStatus.STOCK_CHECKED);
-                deliveries.add(new Delivery(order, amount-temp, warehouse));
+                deliveries.add(new Delivery(customerOrder, amount-temp, warehouse));
                 temp = amount;
             }
             if(temp == amount) {
@@ -198,11 +196,11 @@ public class WarehouseItemService {
     public void receiveOrderStatusMessage(String message) {
         try {
             OrderController.OrderStatusMessage statusMessage = objectMapper.readValue(message, OrderController.OrderStatusMessage.class);
-            Order order = orderRepository.getReferenceById(statusMessage.orderId);
-            Payment payment = order.getPayment();
+            CustomerOrder customerOrder = orderRepository.getReferenceById(statusMessage.orderId);
+            Payment payment = customerOrder.getPayment();
             String status = String.valueOf(statusMessage.orderStatus);
             if("WAITING_DELIVERY".equalsIgnoreCase(status)){
-                updateStockAfterOrder(order.getOrderId());
+                updateStockAfterOrder(customerOrder.getOrderId());
             }
         }catch (Exception e){
             throw new RuntimeException("Failed to convert JSON to OrderStatusMessage", e);

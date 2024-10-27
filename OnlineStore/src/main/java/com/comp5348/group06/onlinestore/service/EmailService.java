@@ -4,25 +4,20 @@ import com.comp5348.group06.onlinestore.Config.*;
 import com.comp5348.group06.onlinestore.controller.DeliveryController;
 import com.comp5348.group06.onlinestore.controller.EmailController;
 import com.comp5348.group06.onlinestore.controller.OrderController;
-import com.comp5348.group06.onlinestore.controller.PaymentController;
 import com.comp5348.group06.onlinestore.dto.EmailDTO;
-import com.comp5348.group06.onlinestore.dto.ItemDTO;
 import com.comp5348.group06.onlinestore.errors.InvalidEmailStatusException;
-import com.comp5348.group06.onlinestore.model.Delivery;
+import com.comp5348.group06.onlinestore.model.CustomerOrder;
 import com.comp5348.group06.onlinestore.model.Email;
-import com.comp5348.group06.onlinestore.model.Order;
 import com.comp5348.group06.onlinestore.model.Payment;
 import com.comp5348.group06.onlinestore.repository.DeliveryRepository;
 import com.comp5348.group06.onlinestore.repository.EmailRepository;
 import com.comp5348.group06.onlinestore.repository.OrderRepository;
 import com.comp5348.group06.onlinestore.repository.PaymentRepository;
 import com.comp5348.group06.onlinestore.status.EmailEnum;
-import com.comp5348.group06.onlinestore.status.PaymentEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -43,9 +38,9 @@ public class EmailService {
 
     @Transactional
     public EmailDTO createEmail (long orderId, EmailEnum.EmailType subject, String body){
-        Order order = orderRepository.getReferenceById(orderId);
+        CustomerOrder customerOrder = orderRepository.getReferenceById(orderId);
         String subjectS = String.valueOf(subject);
-        Email email = new Email(order,subjectS,body);
+        Email email = new Email(customerOrder,subjectS,body);
         email = emailRepository.save(email);
         sendEmail(email.getEmailId());
         return new EmailDTO(email);
@@ -84,12 +79,12 @@ public class EmailService {
     public void sendOrderFailureEmail(String message) {
         try {
             OrderController.OrderStatusMessage statusMessage = objectMapper.readValue(message, OrderController.OrderStatusMessage.class);
-            Order order = orderRepository.getReferenceById(statusMessage.orderId);
-            Payment payment = order.getPayment();
+            CustomerOrder customerOrder = orderRepository.getReferenceById(statusMessage.orderId);
+            Payment payment = customerOrder.getPayment();
             String status = String.valueOf(statusMessage.orderStatus);
             if( ("FAILED".equalsIgnoreCase(status))) {
-                String body = "Dear customer, We regret to inform you that your order has failed.";
-                createEmail(order.getOrderId(), EmailEnum.EmailType.ORDER_FAILED, body);
+                String body = "Dear customer, We regret to inform you that your customerOrder has failed.";
+                createEmail(customerOrder.getOrderId(), EmailEnum.EmailType.ORDER_FAILED, body);
             }
         }catch (Exception e){
             throw new RuntimeException("Failed to convert JSON to OrderStatusMessage", e);

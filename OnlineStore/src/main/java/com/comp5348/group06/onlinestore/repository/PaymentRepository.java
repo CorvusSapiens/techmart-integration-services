@@ -1,7 +1,6 @@
 package com.comp5348.group06.onlinestore.repository;
 
 import com.comp5348.group06.onlinestore.model.Customer;
-import com.comp5348.group06.onlinestore.model.Order;
 import com.comp5348.group06.onlinestore.model.Payment;
 import org.springframework.data.jpa.repository.JpaRepository;
 

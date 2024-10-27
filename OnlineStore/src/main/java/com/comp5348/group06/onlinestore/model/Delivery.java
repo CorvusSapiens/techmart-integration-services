@@ -31,7 +31,7 @@ public class Delivery {
 
     @ManyToOne
     @JoinColumn(name = "order_id", referencedColumnName = "orderId",nullable = false)
-    private Order order;
+    private CustomerOrder customerOrder;
 
     @ManyToOne
     @JoinColumn(name = "warehouse_id", referencedColumnName = "warehouseId", nullable = false)
@@ -50,11 +50,11 @@ public class Delivery {
     private LocalDateTime updatedAt;
 
     //constructors
-    public Delivery(Order order, int deliveryAmount, Warehouse warehouse){
-        this.order = order;
+    public Delivery(CustomerOrder customerOrder, int deliveryAmount, Warehouse warehouse){
+        this.customerOrder = customerOrder;
         this.deliveryAmount = deliveryAmount;
         this.warehouse = warehouse;
-        this.deliveryAddress = order.getShippingAddress();
+        this.deliveryAddress = customerOrder.getShippingAddress();
     }
 
     //methods

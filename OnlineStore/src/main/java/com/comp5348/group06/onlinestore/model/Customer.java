@@ -45,7 +45,7 @@ public class Customer {
     private String lastName;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
-    private Collection<Order> orders = new ArrayList<>();
+    private Collection<CustomerOrder> customerOrders = new ArrayList<>();
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

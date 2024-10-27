@@ -1,10 +1,7 @@
 package com.comp5348.group06.onlinestore.dto;
 
 import com.comp5348.group06.onlinestore.model.Item;
-import com.comp5348.group06.onlinestore.model.Order;
-import com.comp5348.group06.onlinestore.model.WarehouseItem;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -36,7 +33,7 @@ public class ItemDTO {
         this.imageUrl = itemEntity.getImageUrl();
         this.price = itemEntity.getPrice();
         this.totalStock = itemEntity.getTotalStock();
-        itemEntity.getOrders().forEach(order ->
+        itemEntity.getCustomerOrders().forEach(order ->
                 this.orderIds.add(order.getOrderId())
         );
         itemEntity.getWarehouseItems().forEach(warehouseItem ->

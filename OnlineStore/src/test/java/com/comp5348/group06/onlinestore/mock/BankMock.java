@@ -28,7 +28,7 @@ public class BankMock {
         paymentStatusMap.put(orderId, "PENDING");
         Map<String, String> response = new HashMap<>();
         response.put("status", "PENDING");
-        response.put("message", "Payment is processing for Order ID: " + orderId);
+        response.put("message", "Payment is processing for CustomerOrder ID: " + orderId);
 
         // Mock processing of asynchronous payments
         CompletableFuture.runAsync(() -> simulatePaymentUpdate(orderId, amount));

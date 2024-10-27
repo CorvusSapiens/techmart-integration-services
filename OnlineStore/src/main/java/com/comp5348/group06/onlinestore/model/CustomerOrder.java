@@ -19,7 +19,7 @@ import java.util.Collection;
 @Getter
 @NoArgsConstructor
 @Entity
-public class Order {
+public class CustomerOrder {
     @Id
     @GeneratedValue
     private long orderId;
@@ -55,13 +55,13 @@ public class Order {
     @Column(nullable = false)
     private BigDecimal totalPrice;
 
-    @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "customerOrder", cascade = CascadeType.ALL)
     private Payment payment;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "customerOrder", cascade = CascadeType.ALL)
     private Collection<Delivery> deliveries = new ArrayList<>();
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "customerOrder", cascade = CascadeType.ALL)
     private Collection<Email> emails = new ArrayList<>();
 
     @Column(nullable = false)
@@ -75,8 +75,8 @@ public class Order {
 
 
     //constructor
-    public Order(Customer customer, Item item, int itemAmount,
-                 int cardNumber, String shippingAddress) {
+    public CustomerOrder(Customer customer, Item item, int itemAmount,
+                         int cardNumber, String shippingAddress) {
         this.customer = customer;
         this.item = item;
         this.itemAmount = itemAmount;

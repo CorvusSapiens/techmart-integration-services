@@ -2,12 +2,10 @@ package com.comp5348.group06.onlinestore.service;
 
 import com.comp5348.group06.onlinestore.Config.RabbitDeliveryConfig;
 import com.comp5348.group06.onlinestore.Config.RabbitOrderStatusConfig;
-import com.comp5348.group06.onlinestore.Config.RabbitPaymentStatusConfig;
 import com.comp5348.group06.onlinestore.client.BankClient;
 import com.comp5348.group06.onlinestore.client.DeliveryClient;
 import com.comp5348.group06.onlinestore.controller.DeliveryController;
 import com.comp5348.group06.onlinestore.controller.OrderController;
-import com.comp5348.group06.onlinestore.controller.PaymentController;
 import com.comp5348.group06.onlinestore.dto.DeliveryDTO;
 import com.comp5348.group06.onlinestore.errors.CustomerNotFoundException;
 import com.comp5348.group06.onlinestore.errors.InvalidDeliveryStatusException;
@@ -15,7 +13,6 @@ import com.comp5348.group06.onlinestore.errors.OrderNotFoundException;
 import com.comp5348.group06.onlinestore.model.*;
 import com.comp5348.group06.onlinestore.repository.*;
 import com.comp5348.group06.onlinestore.status.DeliveryEnum;
-import com.comp5348.group06.onlinestore.status.OrderEnum;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
@@ -51,9 +48,9 @@ public class DeliveryService {
     // TODO: create delivery
     @Transactional
     public DeliveryDTO createDelivery(Long orderId, int deliveryAmount, Long warehouseId){
-        Order order = orderRepository.getReferenceById(orderId);
+        CustomerOrder customerOrder = orderRepository.getReferenceById(orderId);
         Warehouse warehouse = warehouseRepository.getReferenceById(warehouseId);
-        Delivery delivery = new Delivery(order, deliveryAmount, warehouse);
+        Delivery delivery = new Delivery(customerOrder, deliveryAmount, warehouse);
         deliveryRepository.save(delivery);
         // TODO: send to external serivce
         return new DeliveryDTO(delivery);
@@ -61,11 +58,11 @@ public class DeliveryService {
 
     @Transactional
     public List<DeliveryDTO> findAllByOrder(Long deliveryId, Long orderId) {
-        Order order = orderRepository.findById(orderId)
+        CustomerOrder customerOrder = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
-        List<Delivery> deliveries = deliveryRepository.findAllByOrder(order);
+        List<Delivery> deliveries = deliveryRepository.findAllByCustomerOrder(customerOrder);
         if (deliveries.isEmpty()) {
-            throw new RuntimeException("Could not find deliveries by this order " + orderId);
+            throw new RuntimeException("Could not find deliveries by this customerOrder " + orderId);
         }
         ArrayList<DeliveryDTO> deliveryDTOS = new ArrayList<>();
         for (Delivery delivery : deliveries) {
@@ -76,9 +73,9 @@ public class DeliveryService {
 
     @Transactional
     public DeliveryDTO getOneByOrder(Long id, Long orderId) {
-        Order order = orderRepository.findById(orderId)
+        CustomerOrder customerOrder = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
-        Delivery delivery = deliveryRepository.findByDeliveryIdAndOrder(id,order)
+        Delivery delivery = deliveryRepository.findByDeliveryIdAndCustomerOrder(id, customerOrder)
                 .orElseThrow(() -> new CustomerNotFoundException(id));
         return new DeliveryDTO(delivery);
     }
@@ -129,21 +126,21 @@ public class DeliveryService {
     public void receiveOrderStatusMessage(String message) {
         try {
             OrderController.OrderStatusMessage statusMessage = objectMapper.readValue(message, OrderController.OrderStatusMessage.class);
-            Order order = orderRepository.getReferenceById(statusMessage.orderId);
+            CustomerOrder customerOrder = orderRepository.getReferenceById(statusMessage.orderId);
             String status = String.valueOf(statusMessage.orderStatus);
-            Collection<Delivery> deliveries = order.getDeliveries();
+            Collection<Delivery> deliveries = customerOrder.getDeliveries();
             if ("PAYMENT_COMPLETE".equalsIgnoreCase(status)){
                 Collection<DeliveryController.SingleDeliveryRequest> singleDeliveryRequests = new ArrayList<>();
                 for(Delivery delivery : deliveries) {
                     DeliveryController.SingleDeliveryRequest singleDeliveryRequest = new DeliveryController.SingleDeliveryRequest();
                     singleDeliveryRequest.deliveryId = delivery.getDeliveryId();
                     singleDeliveryRequest.warehouseName = delivery.getWarehouse().getWarehouseName();
-                    singleDeliveryRequest.itemName = order.getItem().getName();
-                    singleDeliveryRequest.itemAmount = order.getItemAmount();
+                    singleDeliveryRequest.itemName = customerOrder.getItem().getName();
+                    singleDeliveryRequest.itemAmount = customerOrder.getItemAmount();
                     singleDeliveryRequests.add(singleDeliveryRequest);
                 }
                 DeliveryController.DeliveryRequest deliveryRequest = new DeliveryController.DeliveryRequest();
-                deliveryRequest.orderId = order.getOrderId();
+                deliveryRequest.orderId = customerOrder.getOrderId();
                 deliveryRequest.requests = singleDeliveryRequests;
                 deliveryClient.sendDeliveryRequest(deliveryRequest);
             }
@@ -179,7 +176,7 @@ public class DeliveryService {
             }else {
                 updateDeliveryStatus(delivery.getDeliveryId(), DeliveryEnum.DeliveryStatus.LOST);
             }
-            sendDeliveryStatus(delivery.getOrder().getOrderId(), String.valueOf(delivery.getDeliveryStatus()));
+            sendDeliveryStatus(delivery.getCustomerOrder().getOrderId(), String.valueOf(delivery.getDeliveryStatus()));
         }catch (Exception e){
             throw new RuntimeException("Failed to convert JSON to DeliveryResponse", e);
         }

@@ -24,7 +24,7 @@ public class EmailDTO {
     public EmailDTO(Email emailEntity) {
         this.emailId = emailEntity.getEmailId();
         this.externalEmailId = emailEntity.getExternalEmailId();
-        this.orderId = emailEntity.getOrder() .getOrderId();
+        this.orderId = emailEntity.getCustomerOrder() .getOrderId();
         this.senderEmail = emailEntity.getSenderEmail();
         this.recipientEmail = emailEntity.getRecipientEmail();
         this.subject = emailEntity.getSubject();

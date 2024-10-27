@@ -43,7 +43,7 @@ public class Item {
     private int totalStock; //TODO: calculated automatically by adding all warehouse items
 
     @OneToMany(mappedBy = "item")
-    private Collection<Order> orders = new ArrayList<>();
+    private Collection<CustomerOrder> customerOrders = new ArrayList<>();
 
     @OneToMany(mappedBy = "item")
     private Collection<WarehouseItem> warehouseItems = new ArrayList<>();

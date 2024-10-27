@@ -30,7 +30,7 @@ public class Payment {
 
     @OneToOne
     @JoinColumn(name = "order_id", referencedColumnName = "orderId", nullable = false)
-    private Order order;
+    private CustomerOrder customerOrder;
 
     @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "customerId", nullable = false)
@@ -67,11 +67,11 @@ public class Payment {
     private PaymentEnum.RefundStatus refundStatus;
 
     //constructor
-    public Payment(Order order, BigDecimal amount) {
-        this.order = order;
-        this.customer = order.getCustomer();
+    public Payment(CustomerOrder customerOrder, BigDecimal amount) {
+        this.customerOrder = customerOrder;
+        this.customer = customerOrder.getCustomer();
         this.amount = amount;
-        this.paymentMethod = order.getPaymentMethod();
+        this.paymentMethod = customerOrder.getPaymentMethod();
         this.cardNumber = 12345678;
         this.cardStore = 87654321;
     }

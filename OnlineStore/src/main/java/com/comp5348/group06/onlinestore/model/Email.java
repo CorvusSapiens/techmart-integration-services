@@ -28,7 +28,7 @@ public class Email {
 
     @ManyToOne
     @JoinColumn(name = "order_id", referencedColumnName = "orderId", nullable = false)
-    private Order order;
+    private CustomerOrder customerOrder;
 
     @Column(nullable = false)
     private String senderEmail = "ExcellentGoodsShop@success.com";
@@ -52,9 +52,9 @@ public class Email {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    public Email(Order order, String subject, String body){
-        this.order = order;
-        this.recipientEmail = order.getCustomer().getEmailAddress();
+    public Email(CustomerOrder customerOrder, String subject, String body){
+        this.customerOrder = customerOrder;
+        this.recipientEmail = customerOrder.getCustomer().getEmailAddress();
         this.subject = subject;
         this.body = body;
     }

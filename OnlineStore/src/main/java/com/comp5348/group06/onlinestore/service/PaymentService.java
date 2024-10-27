@@ -6,13 +6,13 @@ import com.comp5348.group06.onlinestore.Config.RabbitRefundConfig;
 import com.comp5348.group06.onlinestore.Config.RabbitPaymentStatusConfig;
 import com.comp5348.group06.onlinestore.client.BankClient;
 import com.comp5348.group06.onlinestore.controller.OrderController;
+import com.comp5348.group06.onlinestore.model.CustomerOrder;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.comp5348.group06.onlinestore.controller.PaymentController;
 import com.comp5348.group06.onlinestore.dto.PaymentDTO;
 import com.comp5348.group06.onlinestore.errors.*;
 import com.comp5348.group06.onlinestore.model.Customer;
-import com.comp5348.group06.onlinestore.model.Order;
 import com.comp5348.group06.onlinestore.model.Payment;
 import com.comp5348.group06.onlinestore.repository.CustomerRepository;
 import com.comp5348.group06.onlinestore.repository.OrderRepository;
@@ -49,9 +49,9 @@ public class PaymentService {
 
     @Transactional
     public PaymentDTO createPayment(long orderId){
-        Order order = orderRepository.getReferenceById(orderId);
-        BigDecimal amount = order.getTotalPrice();
-        Payment payment = new Payment(order, amount);
+        CustomerOrder customerOrder = orderRepository.getReferenceById(orderId);
+        BigDecimal amount = customerOrder.getTotalPrice();
+        Payment payment = new Payment(customerOrder, amount);
         payment = paymentRepository.save(payment);
         return new PaymentDTO(payment);
     }
@@ -85,8 +85,8 @@ public class PaymentService {
     @Transactional
     public PaymentDTO refundRequest(long paymentId) {
         Payment payment = paymentRepository.getReferenceById(paymentId);
-        Order order = payment.getOrder();
-        if(order.getOrderStatus() == OrderEnum.OrderStatus.CANCELLED) {
+        CustomerOrder customerOrder = payment.getCustomerOrder();
+        if(customerOrder.getOrderStatus() == OrderEnum.OrderStatus.CANCELLED) {
             payment.setPaymentStatus(PaymentEnum.PaymentStatus.REFUND);
             payment.setRefundStatus(PaymentEnum.RefundStatus.REQUESTED);
             return new PaymentDTO(paymentRepository.save(payment));
@@ -183,8 +183,8 @@ public class PaymentService {
     public void receiveOrderStatusMessage(String message) {
         try {
             OrderController.OrderStatusMessage statusMessage = objectMapper.readValue(message, OrderController.OrderStatusMessage.class);
-            Order order = orderRepository.getReferenceById(statusMessage.orderId);
-            Payment payment = order.getPayment();
+            CustomerOrder customerOrder = orderRepository.getReferenceById(statusMessage.orderId);
+            Payment payment = customerOrder.getPayment();
             String status = String.valueOf(statusMessage.orderStatus);
             if( ("FAILED".equalsIgnoreCase(status)) || ("CANCELLED".equalsIgnoreCase(status)) || ("FAILED".equalsIgnoreCase(status))){
                 if((payment.getPaymentStatus() != PaymentEnum.PaymentStatus.REQUESTED)||(payment.getPaymentStatus() != PaymentEnum.PaymentStatus.PENDING)){

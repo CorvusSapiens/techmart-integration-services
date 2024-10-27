@@ -26,7 +26,7 @@ public class DeliveryDTO {
         this.deliveryId = deliveryEntity.getDeliveryId();
         this.externalDeliveryId = deliveryEntity.getExternalDeliveryId();
         this.deliveryStatus = deliveryEntity.getDeliveryStatus();
-        this.orderId = deliveryEntity.getOrder().getOrderId();
+        this.orderId = deliveryEntity.getCustomerOrder().getOrderId();
         this.warehouseId = deliveryEntity.getWarehouse().getWarehouseId();
         this.deliveryAmount = deliveryEntity.getDeliveryAmount();
         this.deliveryAddress = deliveryEntity.getDeliveryAddress();

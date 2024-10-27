@@ -4,7 +4,6 @@ import com.comp5348.group06.onlinestore.model.*;
 import com.comp5348.group06.onlinestore.status.OrderEnum;
 import com.comp5348.group06.onlinestore.status.PaymentEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import jakarta.persistence.Column;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -33,24 +32,24 @@ public class OrderDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public OrderDTO(Order orderEntity) {
-        this.orderId = orderEntity.getOrderId();
-        this.customerId = orderEntity.getCustomer().getCustomerId();
-        this.itemId = orderEntity.getItem().getItemId();
-        this.itemAmount = orderEntity.getItemAmount();
-        this.paymentMethod = orderEntity.getPaymentMethod();
-        this.cardNumber = orderEntity.getCardNumber();
-        this.paymentId = orderEntity.getPayment().getPaymentId();
-        this.shippingAddress = orderEntity.getShippingAddress();
-        this.orderStatus = orderEntity.getOrderStatus();
-        this.totalPrice = orderEntity.getTotalPrice();
-        this.cancellationReason = orderEntity.getCancellationReason();
-        orderEntity.getDeliveries().forEach(delivery ->
+    public OrderDTO(CustomerOrder customerOrderEntity) {
+        this.orderId = customerOrderEntity.getOrderId();
+        this.customerId = customerOrderEntity.getCustomer().getCustomerId();
+        this.itemId = customerOrderEntity.getItem().getItemId();
+        this.itemAmount = customerOrderEntity.getItemAmount();
+        this.paymentMethod = customerOrderEntity.getPaymentMethod();
+        this.cardNumber = customerOrderEntity.getCardNumber();
+        this.paymentId = customerOrderEntity.getPayment().getPaymentId();
+        this.shippingAddress = customerOrderEntity.getShippingAddress();
+        this.orderStatus = customerOrderEntity.getOrderStatus();
+        this.totalPrice = customerOrderEntity.getTotalPrice();
+        this.cancellationReason = customerOrderEntity.getCancellationReason();
+        customerOrderEntity.getDeliveries().forEach(delivery ->
                 this.deliveryIds.add(delivery.getDeliveryId()));
-        orderEntity.getEmails().forEach(email ->
+        customerOrderEntity.getEmails().forEach(email ->
                 this.emailIds.add(email.getEmailId()));
-        this.createdAt = orderEntity.getCreatedAt();
-        this.updatedAt = orderEntity.getUpdatedAt();
+        this.createdAt = customerOrderEntity.getCreatedAt();
+        this.updatedAt = customerOrderEntity.getUpdatedAt();
     }
 
 }
