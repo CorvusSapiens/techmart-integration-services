@@ -45,7 +45,6 @@ dependencies {
 
     // Resilience4j
     implementation 'io.github.resilience4j:resilience4j-spring-boot2'
-    implementation 'io.github.resilience4j:resilience4j-spring-boot2-autoconfigure'
 
     // Eureka
     implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'

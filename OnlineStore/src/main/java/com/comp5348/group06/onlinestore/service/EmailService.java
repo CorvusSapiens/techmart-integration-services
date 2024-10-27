@@ -98,7 +98,7 @@ public class EmailService {
 
     // sendOrderFailureEmail
     @Transactional
-    @RabbitListener(queues = RabbitDeliveryStatusConfig.DELIVERY_QUEUE)
+    @RabbitListener(queues = RabbitDeliveryStatusConfig.DELIVERY_STATUS_QUEUE)
     public void sendDeliveryEmail(String message) {
         try {
             DeliveryController.DeliveryStatusMessage statusMessage = objectMapper.readValue(message, DeliveryController.DeliveryStatusMessage.class);
@@ -111,7 +111,7 @@ public class EmailService {
     }
 
     @Transactional
-    @RabbitListener(queues = RabbitEmailResponseConfig.EMAIL_QUEUE)
+    @RabbitListener(queues = RabbitEmailResponseConfig.EMAIL_RESPONSE_QUEUE)
     public void receiveUpdateEmailStatus(String message) {
         try {
             EmailController.EmailResponse statusMessage = objectMapper.readValue(message, EmailController.EmailResponse.class);

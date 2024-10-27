@@ -190,7 +190,7 @@ public class OrderService {
     }
 
     @Transactional
-    @RabbitListener(queues = RabbitPaymentStatusConfig.PAYMENT_QUEUE)
+    @RabbitListener(queues = RabbitPaymentStatusConfig.PAYMENT_STATUS_QUEUE)
     public void receivePaymentStatusMessage(String message) {
         try {
             PaymentController.PaymentStatusMessage statusMessage = objectMapper.readValue(message, PaymentController.PaymentStatusMessage.class);
@@ -211,7 +211,7 @@ public class OrderService {
     }
 
     @Transactional
-    @RabbitListener(queues = RabbitDeliveryStatusConfig.DELIVERY_QUEUE)
+    @RabbitListener(queues = RabbitDeliveryStatusConfig.DELIVERY_STATUS_QUEUE)
     public void receiveOrderMessage(String message) {
         try {
             DeliveryController.DeliveryStatusMessage statusMessage = objectMapper.readValue(message, DeliveryController.DeliveryStatusMessage.class);

@@ -11,22 +11,22 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @EnableRabbit
 public class RabbitPaymentStatusConfig {
-    public static final String PAYMENT_QUEUE = "paymentStatus.queue";
-    public static final String PAYMENT_EXCHANGE = "paymentStatus.exchange";
-    public static final String PAYMENT_ROUTING_KEY = "paymentStatus.status.update";
+    public static final String PAYMENT_STATUS_QUEUE = "paymentStatus.queue";
+    public static final String PAYMENT_STATUS_EXCHANGE = "paymentStatus.exchange";
+    public static final String PAYMENT_STATUS_ROUTING_KEY = "paymentStatus.status.update";
 
     @Bean
-    public Queue paymentQueue() {
-        return new Queue(PAYMENT_QUEUE);
+    public Queue paymentStatusQueue() {
+        return new Queue(PAYMENT_STATUS_QUEUE);
     }
 
     @Bean
-    public TopicExchange paymentExchange() {
-        return new TopicExchange(PAYMENT_EXCHANGE);
+    public TopicExchange paymentStatusExchange() {
+        return new TopicExchange(PAYMENT_STATUS_EXCHANGE);
     }
 
     @Bean
-    public Binding paymentBinding(Queue paymentQueue, TopicExchange paymentExchange) {
-        return BindingBuilder.bind(paymentQueue).to(paymentExchange).with(PAYMENT_ROUTING_KEY);
+    public Binding paymentStatusBinding(Queue paymentQueue, TopicExchange paymentExchange) {
+        return BindingBuilder.bind(paymentQueue).to(paymentExchange).with(PAYMENT_STATUS_ROUTING_KEY);
     }
 }

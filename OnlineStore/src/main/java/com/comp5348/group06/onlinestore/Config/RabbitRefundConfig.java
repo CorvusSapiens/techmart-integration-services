@@ -17,17 +17,17 @@ public class RabbitRefundConfig {
     public static final String REFUND_ROUTING_KEY = "refund.status.update";
 
     @Bean
-    public Queue paymentQueue() {
+    public Queue refundQueue() {
         return new Queue(REFUND_QUEUE);
     }
 
     @Bean
-    public TopicExchange paymentExchange() {
+    public TopicExchange refunfExchange() {
         return new TopicExchange(REFUND_EXCHANGE);
     }
 
     @Bean
-    public Binding paymentBinding(Queue paymentQueue, TopicExchange paymentExchange) {
+    public Binding refundBinding(Queue paymentQueue, TopicExchange paymentExchange) {
         return BindingBuilder.bind(paymentQueue).to(paymentExchange).with(REFUND_ROUTING_KEY);
     }
 }

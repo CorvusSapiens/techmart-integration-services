@@ -13,6 +13,5 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("/api/payment")
 public interface BankClient {
     @PostMapping("/request")
-    @CircuitBreaker(name = "paymentService", fallbackMethod = "fallbackSendPaymentRequest")
     PaymentController.PaymentResponse sendPaymentRequest(@RequestBody PaymentController.PaymentRequest request);
 }

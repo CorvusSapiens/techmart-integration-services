@@ -23,7 +23,7 @@ public class RabbitEmailConfig {
     }
 
     @Bean
-    public TopicExchange deliveryExchange() {
+    public TopicExchange emailExchange() {
         return new TopicExchange(EMAIL_EXCHANGE);
     }
 

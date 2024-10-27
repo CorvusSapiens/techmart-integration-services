@@ -26,7 +26,8 @@ public class RabbitOrderStatusConfig {
     }
 
     @Bean
-    public Binding deliveryBinding(Queue orderQueue, TopicExchange orderExchange) {
+    public Binding orderStatusBinding(Queue orderQueue, TopicExchange orderExchange) { // 更改为 orderStatusBinding
         return BindingBuilder.bind(orderQueue).to(orderExchange).with(ORDER_ROUTING_KEY);
     }
+
 }

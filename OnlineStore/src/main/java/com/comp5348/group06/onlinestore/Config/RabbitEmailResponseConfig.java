@@ -13,22 +13,22 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @EnableRabbit
 public class RabbitEmailResponseConfig {
-    public static final String EMAIL_QUEUE = "emailResponse.queue";
-    public static final String EMAIL_EXCHANGE = "emailResponse.exchange";
-    public static final String EMAIL_ROUTING_KEY = "emailResponse.status.update";
+    public static final String EMAIL_RESPONSE_QUEUE = "emailResponse.queue";
+    public static final String EMAIL_RESPONSE_EXCHANGE = "emailResponse.exchange";
+    public static final String EMAIL_RESPONSE_ROUTING_KEY = "emailResponse.status.update";
 
     @Bean
-    public Queue orderQueue() {
-        return new Queue(EMAIL_QUEUE);
+    public Queue emailResponseQueue() {
+        return new Queue(EMAIL_RESPONSE_QUEUE);
     }
 
     @Bean
-    public TopicExchange orderExchange() {
-        return new TopicExchange(EMAIL_EXCHANGE);
+    public TopicExchange emailResponseExchange() {
+        return new TopicExchange(EMAIL_RESPONSE_EXCHANGE);
     }
 
     @Bean
-    public Binding deliveryBinding(Queue emailQueue, TopicExchange deliveryExchange) {
-        return BindingBuilder.bind(emailQueue).to(deliveryExchange).with(EMAIL_ROUTING_KEY);
+    public Binding emailResponseBinding(Queue emailQueue, TopicExchange emailExchange) {
+        return BindingBuilder.bind(emailQueue).to(emailExchange).with(EMAIL_RESPONSE_ROUTING_KEY);
     }
 }

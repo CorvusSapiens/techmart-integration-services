@@ -146,7 +146,7 @@ public class PaymentService {
         statusMessage.paymentId = paymentId;
         statusMessage.paymentStatus = status;
         String message = convertToJson(statusMessage);
-        rabbitTemplate.convertAndSend(RabbitPaymentStatusConfig.PAYMENT_EXCHANGE, RabbitPaymentStatusConfig.PAYMENT_ROUTING_KEY, message);
+        rabbitTemplate.convertAndSend(RabbitPaymentStatusConfig.PAYMENT_STATUS_EXCHANGE, RabbitPaymentStatusConfig.PAYMENT_STATUS_ROUTING_KEY, message);
     }
 
     private String convertToJson(PaymentController.PaymentStatusMessage statusMessage) {
