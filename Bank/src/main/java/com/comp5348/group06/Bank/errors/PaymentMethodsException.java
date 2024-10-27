@@ -1,0 +1,10 @@
+package com.comp5348.group06.Bank.errors;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(
+        value = HttpStatus.PRECONDITION_FAILED,
+        reason = "Payment methods wrong.")
+public class PaymentMethodsException extends RuntimeException {
+}
