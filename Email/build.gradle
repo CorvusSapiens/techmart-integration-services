@@ -1,11 +1,75 @@
 plugins {
+<<<<<<< HEAD
+<<<<<<< HEAD
+	id 'java'
+	id 'org.springframework.boot' version '3.3.4'
+	id 'io.spring.dependency-management' version '1.1.6'
+=======
     id 'java'
     id 'org.springframework.boot' version '3.3.5'
     id 'io.spring.dependency-management' version '1.1.6'
+>>>>>>> 188e7cf38c85c679c689d720e9d6857127f8cd36
+=======
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.6'
+>>>>>>> 188e7cf38c85c679c689d720e9d6857127f8cd36
 }
 
 group = 'com.comp5348.group06'
 version = '0.0.1-SNAPSHOT'
+<<<<<<< HEAD
+<<<<<<< HEAD
+sourceCompatibility = '17'
+
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter'
+	implementation 'org.springframework.boot:spring-boot-starter-amqp'
+	implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+	implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
+	compileOnly 'org.projectlombok:lombok'
+	runtimeOnly 'org.postgresql:postgresql'
+	annotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.mockito:mockito-core:4.11.0'
+	testImplementation 'org.mockito:mockito-junit-jupiter:4.11.0'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	implementation 'jakarta.validation:jakarta.validation-api:3.0.0'
+	implementation 'org.hibernate.validator:hibernate-validator:6.2.0.Final'
+	implementation 'org.glassfish:javax.el:3.0.0'
+	implementation 'io.github.resilience4j:resilience4j-spring-boot3:2.0.2'
+	implementation 'io.github.resilience4j:resilience4j-retry:2.0.2'
+	implementation 'io.github.resilience4j:resilience4j-circuitbreaker:2.0.2'
+	implementation 'io.github.resilience4j:resilience4j-timelimiter:2.0.2'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	implementation 'org.springframework.kafka:spring-kafka:2.9.9'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.cloud:spring-cloud-dependencies:2022.0.5"
+	}
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+=======
+=======
+>>>>>>> 188e7cf38c85c679c689d720e9d6857127f8cd36
 
 java {
     toolchain {
@@ -32,4 +96,8 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+<<<<<<< HEAD
+>>>>>>> 188e7cf38c85c679c689d720e9d6857127f8cd36
+=======
+>>>>>>> 188e7cf38c85c679c689d720e9d6857127f8cd36
 }
