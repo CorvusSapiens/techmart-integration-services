@@ -29,9 +29,9 @@ public class AccountService {
 //        return new AccountDTO(account, true);
 //    }
 
-    @Transactional
-    public AccountDTO getAccount(Long customerId, Long accountId) {
-        Account account = accountRepository.findByIdAndCustomer(accountId, customerRepository.getReferenceById(customerId)).orElseThrow();
-        return new AccountDTO(account, true);
-    }
+//    @Transactional
+//    public AccountDTO getAccount(Long customerId, Long accountId) {
+//        Account account = accountRepository.findByAccountIdAndCustomer(accountId, customerRepository.getReferenceById(customerId)).orElseThrow();
+//        return new AccountDTO(account, true);
+//    }
 }

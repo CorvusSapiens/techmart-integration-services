@@ -2,19 +2,21 @@ package com.comp5348.group06.Bank.model;
 
 import com.comp5348.group06.Bank.status.TransactionEnum;
 import jakarta.persistence.*;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Getter
+@Data
 @NoArgsConstructor
 @Entity
 public class TransactionRecord {
     @Id
-    @GeneratedValue
-    private long transactionRecordId;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column
+    private Long transactionRecordId;
 
     @Column(nullable = false)
     private BigDecimal amount;
@@ -24,6 +26,14 @@ public class TransactionRecord {
 
     @Version
     private int version;
+
+    @ManyToOne
+    @JoinColumn
+    private Account toAccount;
+
+    @ManyToOne
+    @JoinColumn
+    private Account fromAccount;
 
     @Enumerated(EnumType.STRING)
     private TransactionEnum.TransactionType transactionType;

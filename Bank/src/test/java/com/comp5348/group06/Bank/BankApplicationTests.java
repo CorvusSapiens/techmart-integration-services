@@ -1,4 +1,4 @@
-package com.comp5348.group06.bank;
+package com.comp5348.group06.Bank;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
