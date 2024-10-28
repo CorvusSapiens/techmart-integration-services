@@ -1,4 +1,4 @@
-package com.comp5348.group06.Bank;
+package com.comp5348.group06.bank;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

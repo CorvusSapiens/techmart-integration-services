@@ -1,4 +1,4 @@
-package com.comp5348.group06.Email;
+package com.comp5348.group06.email;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
