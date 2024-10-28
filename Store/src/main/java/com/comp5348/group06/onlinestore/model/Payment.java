@@ -67,10 +67,10 @@ public class Payment {
     private PaymentEnum.RefundStatus refundStatus;
 
     //constructor
-    public Payment(CustomerOrder customerOrder, BigDecimal amount) {
+    public Payment(CustomerOrder customerOrder) {
         this.customerOrder = customerOrder;
         this.customer = customerOrder.getCustomer();
-        this.amount = amount;
+        this.amount = customerOrder.getTotalPrice();
         this.paymentMethod = customerOrder.getPaymentMethod();
         this.cardNumber = 12345678;
         this.cardStore = 87654321;

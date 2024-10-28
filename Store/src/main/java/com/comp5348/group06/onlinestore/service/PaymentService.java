@@ -24,7 +24,6 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,9 +33,9 @@ public class PaymentService {
     private final CustomerRepository customerRepository;
     private final OrderRepository orderRepository;
     private final ObjectMapper objectMapper;
-    private RabbitTemplate rabbitTemplate;
+    private final RabbitTemplate rabbitTemplate;
 
-    private BankClient bankClient;
+    private final BankClient bankClient;
 
     public PaymentService(PaymentRepository paymentRepository, CustomerRepository customerRepository, OrderRepository orderRepository, ObjectMapper objectMapper, RabbitTemplate rabbitTemplate, BankClient bankClient1) {
         this.paymentRepository = paymentRepository;
@@ -50,8 +49,7 @@ public class PaymentService {
     @Transactional
     public PaymentDTO createPayment(long orderId){
         CustomerOrder customerOrder = orderRepository.getReferenceById(orderId);
-        BigDecimal amount = customerOrder.getTotalPrice();
-        Payment payment = new Payment(customerOrder, amount);
+        Payment payment = new Payment(customerOrder);
         payment = paymentRepository.save(payment);
         return new PaymentDTO(payment);
     }
@@ -186,7 +184,7 @@ public class PaymentService {
             CustomerOrder customerOrder = orderRepository.getReferenceById(statusMessage.orderId);
             Payment payment = customerOrder.getPayment();
             String status = String.valueOf(statusMessage.orderStatus);
-            if( ("FAILED".equalsIgnoreCase(status)) || ("CANCELLED".equalsIgnoreCase(status)) || ("FAILED".equalsIgnoreCase(status))){
+            if( ("FAILED".equalsIgnoreCase(status)) || ("CANCELLED".equalsIgnoreCase(status))){
                 if((payment.getPaymentStatus() != PaymentEnum.PaymentStatus.REQUESTED)||(payment.getPaymentStatus() != PaymentEnum.PaymentStatus.PENDING)){
                     PaymentController.RefundRequest refundRequest = new PaymentController.RefundRequest();
                     refundRequest.paymentId = payment.getPaymentId();
