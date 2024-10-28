@@ -2,10 +2,10 @@ package com.comp5348.group06.Bank.model;
 
 import com.comp5348.group06.Bank.model.Account;
 import jakarta.persistence.*;
+import lombok.Data;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -18,6 +18,27 @@ public class Customer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Column(name = "customer_id")
+    private Long customerId;
+
+    @Column(name = "username", nullable = false, unique = true)
+    private String username;
+
+    @Column(name = "password", nullable = false)
+    private String password;
+
+    @Column(name = "email_address", nullable = false, unique = true)
+    private String emailAddress;
+
+    @Column(name = "phone_number", nullable = false, unique = true)
+    private Long phoneNumber;
+
+    @Column(name = "first_name", nullable = false)
+    private String firstName;
+
+    @Column(name = "last_name", nullable = false)
+
     @Column
     private Long customerId;
 
@@ -37,6 +58,7 @@ public class Customer {
     private String firstName;
 
     @Column(nullable = false)
+
     private String lastName;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -47,6 +69,7 @@ public class Customer {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
 
     public Customer(String username, String password, String emailAddress, Long phoneNumber, String firstName, String lastName, Set<Account> accounts) {
         this.username = username;

@@ -53,6 +53,8 @@ public class Email {
         this.recipientEmail = recipientEmail;
         this.subject = subject;
         this.body = body;
+    }
+
         this.emailStatus = EmailEnum.EmailStatus.PENDING;
     }
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.comp5348.group06.Email.EmailServiceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2024-10-28T09:36:18" hostname="LAPTOP-K1VLVKJB" time="1.554">
+  <properties/>
+  <testcase name="testProcessEmail_ShouldSendEmailSuccessfully()" classname="com.comp5348.group06.Email.EmailServiceTest" time="1.554"/>
+  <system-out><![CDATA[[Delivery Notification] Sent email to address: recipient@example.com, email status: PENDING
+[Delivery Notification] Sent email to address: recipient@example.com, email status: SENT
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
