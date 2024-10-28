@@ -1,23 +1,16 @@
 package com.comp5348.group06.Email.service;
 
-import com.comp5348.group06.Email.client.EmailFromStoreClient;
-import com.comp5348.group06.Email.config.RabbitDeliveryStatusConfig;
 import com.comp5348.group06.Email.config.RabbitEmailResponseConfig;
-import com.comp5348.group06.Email.config.RabbitOrderStatusConfig;
 import com.comp5348.group06.Email.dto.EmailRequest;
 import com.comp5348.group06.Email.dto.EmailResponse;
 import com.comp5348.group06.Email.model.Email;
 import com.comp5348.group06.Email.repository.EmailRepository;
 import com.comp5348.group06.Email.status.EmailEnum;
 import io.github.resilience4j.retry.annotation.Retry;
-import jakarta.transaction.Transactional;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import java.util.Objects;
 
 @Service
 public class EmailService {
@@ -62,7 +55,7 @@ public class EmailService {
         sendEmailBasedOnSubject(emailRequest, sentResponse);
     }
 
-    private void sendEmailBasedOnSubject(EmailRequest emailRequest, EmailResponse emailResponse) {
+    public void sendEmailBasedOnSubject(EmailRequest emailRequest, EmailResponse emailResponse) {
         switch (emailRequest.getSubject()) {
             case "Order Failure":
                 sendOrderFailureEmail(emailRequest, emailResponse);
@@ -89,14 +82,14 @@ public class EmailService {
     }
 
     public void sendOrderFailureEmail(EmailRequest emailRequest, EmailResponse emailResponse) {
-        String routingKey = RabbitOrderStatusConfig.ORDER_ROUTING_KEY;
+        String routingKey = RabbitEmailResponseConfig.EMAIL_RESPONSE_ROUTING_KEY;
         rabbitTemplate.convertAndSend(routingKey, emailResponse);
         System.out.println("[Order Failure] Sent email to address: " + emailRequest.getRecipientEmail() +
                 ", email status: " + emailResponse.getEmailStatus());
     }
 
     public void sendDeliveryEmail(EmailRequest emailRequest, EmailResponse emailResponse) {
-        String routingKey = RabbitDeliveryStatusConfig.DELIVERY_STATUS_ROUTING_KEY;
+        String routingKey = RabbitEmailResponseConfig.EMAIL_RESPONSE_ROUTING_KEY;
         rabbitTemplate.convertAndSend(routingKey, emailResponse);
 
         System.out.println("[Delivery Notification] Sent email to address: " + emailRequest.getRecipientEmail() +

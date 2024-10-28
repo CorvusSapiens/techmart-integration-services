@@ -15,12 +15,12 @@ public class RabbitMQConfig {
 
     @Bean
     public Queue emailRequestQueue() {
-        return new Queue(EMAIL_QUEUE_REQUEST, true);  // 持久化队列
+        return new Queue(EMAIL_QUEUE_REQUEST, true);
     }
 
     @Bean
     public Queue emailResponseQueue() {
-        return new Queue(EMAIL_QUEUE_RESPONSE, true);  // 持久化队列
+        return new Queue(EMAIL_QUEUE_RESPONSE, true);
     }
 
     @Bean
