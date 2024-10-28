@@ -55,6 +55,18 @@ public class Email {
         this.body = body;
     }
 
+        this.emailStatus = EmailEnum.EmailStatus.PENDING;
+    }
+
+    public Email(String senderEmail, String recipientEmail, String subject, String body, EmailEnum.EmailStatus emailStatus){
+        this.senderEmail = senderEmail;
+        this.recipientEmail = recipientEmail;
+        this.subject = subject;
+        this.body = body;
+        this.emailStatus = emailStatus;
+    }
+
+
     //methods
     @PrePersist
     protected void onCreate() {

@@ -7,6 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 public interface TransactionRecordRepository extends JpaRepository<TransactionRecord, Long> {
-    Optional<TransactionRecord> findByIdAndFromAccount(long id, Account fromAccount);
-    Optional<TransactionRecord> findByIdAndToAccount(long id, Account toAccount);
+//    Optional<TransactionRecord> findByAccountIdAndFromAccount(long id, Account fromAccount);
+//    Optional<TransactionRecord> findByAccountIdAndToAccount(long id, Account toAccount);
 }

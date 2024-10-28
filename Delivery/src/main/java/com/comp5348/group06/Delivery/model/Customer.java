@@ -29,7 +29,7 @@ public class Customer {
     private String emailAddress;
 
     @Column(nullable = false)
-    private long phoneNumber;
+    private Long phoneNumber;
 
     @Column(nullable = false)
     private String firstName;
@@ -46,8 +46,18 @@ public class Customer {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    public Customer(String username, String password, String emailAddress, long phoneNumber,
-                    String firstName, String lastName){
+//    public Customer(String username, String password, String emailAddress, Long phoneNumber,
+//                    String firstName, String lastName){
+//        this.username = username;
+//        this.password = password;
+//        this.emailAddress = emailAddress;
+//        this.phoneNumber = phoneNumber;
+//        this.firstName = firstName;
+//        this.lastName = lastName;
+//        this.orders = new ArrayList<>();
+//    }
+
+    public Customer(String username, String password, String emailAddress, Long phoneNumber, String firstName, String lastName) {
         this.username = username;
         this.password = password;
         this.emailAddress = emailAddress;

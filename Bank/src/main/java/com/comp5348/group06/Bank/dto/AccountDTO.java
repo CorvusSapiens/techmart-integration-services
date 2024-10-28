@@ -7,6 +7,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.beans.BeanInfo;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -20,7 +22,7 @@ public class AccountDTO {
     private CustomerDTO customer;
     private String accountName;
     private String accountNumber;
-    private Double balance;
+    private BigDecimal balance;
     private TransactionEnum.PaymentMethods paymentMethods;
     private TransactionEnum.AccountType accountType;
 
