@@ -75,14 +75,16 @@ public class DataInitializer implements CommandLineRunner {
 
             List<Item> items = itemRepository.findAll();
             for (Item item : items) {
-                int quantityWarehouse1 = random.nextInt(46) + 5; // 5 到 50
-                int quantityWarehouse2 = random.nextInt(46) + 5; // 5 到 50
-                int quantityWarehouse3 = random.nextInt(46) + 5; // 5 到 50
+                int quantity = random.nextInt(46) + 5;
 
-                // 为每个仓库生成相应的 WarehouseItem
-                warehouseItemRepository.save(new WarehouseItem(warehouse1, item, quantityWarehouse1));
-                warehouseItemRepository.save(new WarehouseItem(warehouse2, item, quantityWarehouse2));
-                warehouseItemRepository.save(new WarehouseItem(warehouse3, item, quantityWarehouse3));
+                Warehouse chosenWarehouse;
+                int warehouseIndex = random.nextInt(3);
+                switch (warehouseIndex) {
+                    case 0 -> chosenWarehouse = warehouse1;
+                    case 1 -> chosenWarehouse = warehouse2;
+                    default -> chosenWarehouse = warehouse3;
+                }
+                warehouseItemRepository.save(new WarehouseItem(chosenWarehouse, item, quantity));
             }
 
             calculateTotalStockForItems();

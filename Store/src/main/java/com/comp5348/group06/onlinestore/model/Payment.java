@@ -63,7 +63,7 @@ public class Payment {
     private String failureReason;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column
     private PaymentEnum.RefundStatus refundStatus;
 
     //constructor
