@@ -1,18 +1,25 @@
 package com.comp5348.group06.Bank.client;
 
+import com.comp5348.group06.Bank.dto.PaymentRequest;
+import com.comp5348.group06.Bank.dto.RefundRequest;
 import com.comp5348.group06.Bank.dto.TransferRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import java.math.BigDecimal;
 
 @Component
 public class StoreFeignFallback implements StoreFeignClient {
     @Override
-    public Long getOrderIdByCustomer(Long customerId) {
-        return null;
+    public PaymentRequest receivePaymentRequest(){
+        Long paymentId = null;
+        BigDecimal amount = null;
+        PaymentRequest paymentRequest = new PaymentRequest(paymentId, amount);
+        return paymentRequest;
     }
 
     @Override
-    public String updateOrderStatus(Long orderId, String orderStatus, String orderType, String message) {
-        return "Fallback: Unable to update order status.";
+    public void receiveRefundRequest(@RequestBody RefundRequest request){
     }
 
 

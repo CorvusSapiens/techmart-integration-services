@@ -1,15 +1,19 @@
 package com.comp5348.group06.Delivery.model;
 
+import com.comp5348.group06.Delivery.dto.SingleDeliveryRequest;
 import com.comp5348.group06.Delivery.status.DeliveryStatus;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
 
 @Data
 @NoArgsConstructor
 @Entity
+@Table(name = "orders")
 public class Order {
     @Id
     @GeneratedValue
@@ -38,10 +42,25 @@ public class Order {
     @Column
     private String cancellationReason;
 
+//    @ElementCollection
+//    @CollectionTable(name = "order_deliveryId", joinColumns = @JoinColumn(name = "order_id"))
+//    @Column(name = "deliveryId")
+//    private Collection<String> deliveryId;
+
+    @ElementCollection
+    @CollectionTable(name = "order_warehouses", joinColumns = @JoinColumn(name = "order_id", referencedColumnName = "orderId"))
+    @Column(name = "warehouse")
+    private Collection<String> warehouseName;
+
     //constructor
     public Order(Customer customer, String shippingAddress, DeliveryStatus deliveryStatus) {
         this.customer = customer;
         this.shippingAddress = shippingAddress;
+        this.deliveryStatus = deliveryStatus;
+    }
+
+    public Order(Collection<String> warehouseName, DeliveryStatus deliveryStatus) {
+        this.warehouseName = warehouseName;
         this.deliveryStatus = deliveryStatus;
     }
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.comp5348.group06.Bank.PaymentServiceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2024-10-28T10:07:58" hostname="LAPTOP-K1VLVKJB" time="1.565">
+  <properties/>
+  <testcase name="processPayment_shouldTransferAmountSuccessfully()" classname="com.comp5348.group06.Bank.PaymentServiceTest" time="1.565"/>
+  <system-out><![CDATA[Payment response sent to store: PaymentResponse(paymentId=1, externalId=null, paymentStatus=PENDING, failureReason=null)
+Payment response sent to store: PaymentResponse(paymentId=1, externalId=null, paymentStatus=COMPLETED, failureReason=null)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,4 +1,4 @@
-package com.comp5348.group06.bank.model;
+package com.comp5348.group06.Bank.model;
 
 public class Transaction {
 }
