@@ -18,20 +18,19 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EmailService {
     private final EmailRepository emailRepository;
     private final OrderRepository orderRepository;
-    private final PaymentRepository paymentRepository;
     private final ObjectMapper objectMapper;
     private RabbitTemplate rabbitTemplate;
 
-    public EmailService(EmailRepository emailRepository, OrderRepository orderRepository, DeliveryRepository deliveryRepository, PaymentRepository paymentRepository, ObjectMapper objectMapper, RabbitTemplate rabbitTemplate){
+    public EmailService(EmailRepository emailRepository, OrderRepository orderRepository, DeliveryRepository deliveryRepository, PaymentRepository paymentRepository, ObjectMapper objectMapper, RabbitTemplate rabbitTemplate, RabbitConfig rabbitQueueConfig){
         this.emailRepository = emailRepository;
         this.orderRepository = orderRepository;
-        this.paymentRepository = paymentRepository;
         this.objectMapper = objectMapper;
         this.rabbitTemplate = rabbitTemplate;
     }

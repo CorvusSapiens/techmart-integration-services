@@ -78,14 +78,14 @@ public class CustomerController {
         public String username;
         public String password;
         public String emailAddress;
-        public long phoneNumber;
+        public String phoneNumber;
         public String firstName;
         public String lastName;
     }
 
     public static class UpdateCustomerRequest {
         public String emailAddress;
-        public long phoneNumber;
+        public String phoneNumber;
         public String firstName;
         public String lastName;
     }

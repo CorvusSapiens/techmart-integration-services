@@ -27,7 +27,6 @@ public class Email {
     @Column(nullable = false)
     private String recipientEmail;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private String subject;
 

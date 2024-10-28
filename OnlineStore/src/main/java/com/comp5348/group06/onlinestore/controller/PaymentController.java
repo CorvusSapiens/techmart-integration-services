@@ -57,34 +57,34 @@ public class PaymentController {
     }
 
     public static class PaymentRequest {
-        public long paymentId;
-        public int cardCustomer;
-        public int cardStore;
+        public Long paymentId;
+        public Integer cardCustomer;
+        public Integer cardStore;
         public BigDecimal amount;
     }
 
     public static class PaymentResponse {
-        public long paymentId;
-        public long externalId;
+        public Long paymentId;
+        public Long externalId;
         public String paymentStatus;
         public String failureReason;
     }
 
     public static class RefundResponse {
-        public long paymentId;
-        public long externalId;
+        public Long paymentId;
+        public Long externalId;
         public String refundStatus;
     }
 
     public static class RefundRequest {
-        public long paymentId;
-        public int cardCustomer;
-        public int cardStore;
+        public Long paymentId;
+        public Integer cardCustomer;
+        public Integer cardStore;
         public BigDecimal amount;
     }
 
     public static class PaymentStatusMessage {
-        public long paymentId;
+        public Long paymentId;
         public String paymentStatus;
     }
 

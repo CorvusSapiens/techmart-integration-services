@@ -52,14 +52,14 @@ public class OrderController {
     }
 
     public static class PlaceOrderRequest {
-        public long itemId;
-        public int itemAmount;
-        public int cardNumber;
+        public Long itemId;
+        public Integer itemAmount;
+        public Integer cardNumber;
         public String shippingAddress;
     }
 
     public static class OrderStatusMessage {
-        public long orderId;
+        public Long orderId;
         public String orderStatus;
     }
 }

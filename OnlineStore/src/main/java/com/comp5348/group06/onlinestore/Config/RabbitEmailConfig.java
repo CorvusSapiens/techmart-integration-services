@@ -19,12 +19,17 @@ public class RabbitEmailConfig {
 
     @Bean
     public Queue emailQueue() {
-        return new Queue("EMAIL_QUEUE", true);
+        return new Queue(EMAIL_QUEUE, true);
     }
 
     @Bean
     public TopicExchange emailExchange() {
         return new TopicExchange(EMAIL_EXCHANGE);
+    }
+
+    @Bean
+    public Binding binding(Queue emailQueue, TopicExchange emailExchange) {
+        return BindingBuilder.bind(emailQueue).to(emailExchange).with(EMAIL_ROUTING_KEY);
     }
 
     @Bean

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -36,7 +37,7 @@ public class Customer {
     private String emailAddress;
 
     @Column(nullable = false, unique = true)
-    private long phoneNumber;
+    private String phoneNumber;
 
     @Column(nullable = false)
     private String firstName;
@@ -65,22 +66,14 @@ public class Customer {
     }
     */
 
-    // Dependency Injection for PasswordEncoder
-    private static PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-
-    public Customer(String username, String password, String emailAddress, long phoneNumber,
+    public Customer(String username, String password, String emailAddress, String phoneNumber,
                     String firstName, String lastName){
         this.username = username;
-        this.password = hashPassword(password);
+        this.password = password;
         this.emailAddress = emailAddress;
         this.phoneNumber = phoneNumber;
         this.firstName = firstName;
         this.lastName = lastName;
-    }
-
-    // Method to hash the password
-    private String hashPassword(String password) {
-        return passwordEncoder.encode(password); // Hash the password using BCrypt
     }
 
     //methods

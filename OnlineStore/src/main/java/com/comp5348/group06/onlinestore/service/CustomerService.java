@@ -3,27 +3,35 @@ package com.comp5348.group06.onlinestore.service;
 import com.comp5348.group06.onlinestore.dto.CustomerDTO;
 import com.comp5348.group06.onlinestore.errors.CustomerNotFoundException;
 import com.comp5348.group06.onlinestore.errors.InvalidPasswordException;
+import com.comp5348.group06.onlinestore.errors.InvalidUsernameException;
 import com.comp5348.group06.onlinestore.model.Customer;
 import com.comp5348.group06.onlinestore.repository.CustomerRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
 @Service
 public class CustomerService {
     private final CustomerRepository customerRepository;
-    private final static BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private PasswordEncoder passwordEncoder;
 
-    public CustomerService(CustomerRepository customerRepository){
+    @Autowired
+    public CustomerService(CustomerRepository customerRepository, PasswordEncoder passwordEncoder1){
         this.customerRepository = customerRepository;
+        this.passwordEncoder = passwordEncoder1;
     }
 
     //methods
     @Transactional
-    public CustomerDTO newCustomer(String username, String password, String emailAddress, long phoneNumber,
+    public CustomerDTO newCustomer(String username, String password, String emailAddress, String phoneNumber,
                                       String firstName, String lastName) {
-        Customer customer = new Customer(username, password, emailAddress, phoneNumber, firstName, lastName);
+        if (customerRepository.findByUsername(username).isPresent()) {
+            throw new InvalidUsernameException();
+        }
+        String encodePassword = passwordEncoder.encode(password);
+        Customer customer = new Customer(username, encodePassword, emailAddress, phoneNumber, firstName, lastName);
         customer = customerRepository.save(customer);
         return new CustomerDTO(customer);
     }
@@ -36,7 +44,7 @@ public class CustomerService {
     }
 
     @Transactional
-    public CustomerDTO updateCustomerDetails(long customerId, String emailAddress, long phoneNumber, String firstName, String lastName) {
+    public CustomerDTO updateCustomerDetails(long customerId, String emailAddress, String phoneNumber, String firstName, String lastName) {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new CustomerNotFoundException(customerId));
         customer.setEmailAddress(emailAddress);
@@ -65,10 +73,9 @@ public class CustomerService {
     public CustomerDTO loginCustomer(String username, String password) {
         Customer customer = customerRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("username not found: " + username));
-        if (passwordEncoder.matches(password, customer.getPassword())) {
-            return new CustomerDTO(customer);
-        }else {
+        if (!passwordEncoder.matches(password, customer.getPassword())) {
             throw new InvalidPasswordException();
         }
+        return new CustomerDTO(customer);
     }
 }

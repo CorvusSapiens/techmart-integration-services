@@ -20,25 +20,25 @@ public class DeliveryController {
     }
 
     public static class SingleDeliveryRequest {
-        public long deliveryId;
+        public Long deliveryId;
         public String warehouseName;
         public String itemName;
-        public int itemAmount;
+        public Integer itemAmount;
     }
 
     public static class DeliveryRequest {
-        public long orderId;
+        public Long orderId;
         public Collection<SingleDeliveryRequest> requests = new ArrayList<>();
     }
 
     public static class DeliveryResponse {
-        public long deliveryId;
-        public long externalId;
+        public Long deliveryId;
+        public Long externalId;
         public String deliveryStatus;
     }
 
     public static class DeliveryStatusMessage {
-        public long orderId;
+        public Long orderId;
         public String deliveryStatus;
     }
 }

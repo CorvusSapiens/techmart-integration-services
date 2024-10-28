@@ -16,7 +16,7 @@ public class EmailController {
     }
 
     public static class EmailRequest {
-        public long emailId;
+        public Long emailId;
         public String senderEmail;
         public String recipientEmail;
         public String subject;
@@ -24,8 +24,8 @@ public class EmailController {
     }
 
     public static class EmailResponse {
-        public long emailId;
-        public long externalId;
+        public Long emailId;
+        public Long externalId;
         public String emailStatus;
     }
 

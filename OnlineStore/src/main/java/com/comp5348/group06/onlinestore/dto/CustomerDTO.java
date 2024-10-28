@@ -18,7 +18,7 @@ public class CustomerDTO {
     private String username;
     @Email
     private String emailAddress;
-    private long phoneNumber;
+    private String phoneNumber;
     private String firstName;
     private String lastName;
     private Collection<Long> orderIds = new ArrayList<>();
@@ -26,17 +26,21 @@ public class CustomerDTO {
     private LocalDateTime updatedAt;
 
     public CustomerDTO(Customer customerEntity){
-        this.customerId = customerEntity.getCustomerId();
-        this.username= customerEntity.getUsername();
-        this.emailAddress = customerEntity.getEmailAddress();
-        this.phoneNumber = customerEntity.getPhoneNumber();
-        this.firstName = customerEntity.getFirstName();
-        this.lastName = customerEntity.getLastName();
-        customerEntity.getCustomerOrders().forEach(order ->
-                this.orderIds.add(order.getOrderId())
-        );
-        this.createdAt = customerEntity.getCreatedAt();
-        this.updatedAt = customerEntity.getUpdatedAt();
+        if(customerEntity != null) {
+            this.customerId = customerEntity.getCustomerId();
+            this.username = customerEntity.getUsername();
+            this.emailAddress = customerEntity.getEmailAddress();
+            this.phoneNumber = customerEntity.getPhoneNumber();
+            this.firstName = customerEntity.getFirstName();
+            this.lastName = customerEntity.getLastName();
+            customerEntity.getCustomerOrders().forEach(order ->
+                    this.orderIds.add(order.getOrderId())
+            );
+            this.createdAt = customerEntity.getCreatedAt();
+            this.updatedAt = customerEntity.getUpdatedAt();
+        } else {
+            throw new IllegalArgumentException("Customer entity cannot be null");
+        }
 
     }
 }
